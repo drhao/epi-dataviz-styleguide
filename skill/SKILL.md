@@ -290,16 +290,19 @@ For "daily cases + 7-day MA" charts:
 
 - Use **trailing** moving average (i-day MA = mean of `i-6` to `i`, i.e. today + previous 6 days) — matches WHO/CDC/JHU conventions and works for live dashboards (no future data required)
 - Need at least **3 weeks (21+ days) of data** for the MA to be meaningful
+- `trailing_ma()` rounds to integers by default (case counts). **For rates, proportions, or other fractional data pass `decimals=1`/`2`, or `decimals=None` for no rounding** — otherwise small values collapse to 0/1
 - For the first `window-1` days, use an adaptive shorter window (cumulative from day 1) rather than `null` to avoid line breaks
 - MA line color: use the DARK variant of primary (`#374C34`, p-800) for strong layering over light bars
 
 ```python
 # Python: trailing MA with adaptive early window
-def trailing_ma(data, window=7):
+def trailing_ma(data, window=7, decimals=0):
+    def _r(v):
+        if decimals is None: return v
+        return round(v) if decimals == 0 else round(v, decimals)
     n = len(data)
     return [
-        round(sum(data[max(0, i - window + 1):i + 1]) /
-              min(window, i + 1))
+        _r(sum(data[max(0, i - window + 1):i + 1]) / min(window, i + 1))
         for i in range(n)
     ]
 ```
@@ -380,7 +383,7 @@ Fonts:
 - **Body text contrast ≥ 4.5:1** against background
 - **Non-text (lines, bars) contrast ≥ 3:1**
 - **Don't rely on color alone** — use shapes, patterns, direct labels in addition to color
-- The categorical palette has been tested against common color-blindness types (Protanopia, Deuteranopia, Tritanopia); it remains distinguishable
+- The **first 3** categorical colors (Sage / Slate Blue / Mustard) are tested to stay distinguishable under Protanopia, Deuteranopia, and Tritanopia. **Known limitation with 4+ colors**: Slate Blue (#2) and Teal (#4) become nearly identical under Protanopia/Deuteranopia — whenever both appear in one chart, you MUST add a second channel (marker shape, line dash, pattern, or direct labels)
 - Avoid red+green opposition (common in epidemic charts) — pair with shape or label
 - Provide alt text for charts describing the **finding**, not the visual ("Cases peaked at 4,020 on 5/21" not "A bar chart with green bars")
 
@@ -441,7 +444,7 @@ Chart.defaults.plugins.legend.labels.usePointStyle = true;
 { type:'bar', backgroundColor: PRIMARY,
   barPercentage: 0.75, categoryPercentage: 0.9 }
 
-// 7-day MA line dataset (centered)
+// 7-day MA line dataset (trailing: mean of i-6..i, see §4.3)
 { type:'line', borderColor: PRIMARY_800,
   borderWidth: 2.5, tension: 0.35, pointRadius: 0 }
 ```
@@ -478,7 +481,7 @@ Once configured, the entire Office suite (Word, Excel, PowerPoint) applies these
 
 ### 7.5 Power BI
 
-Use the `epidemic-dataviz-theme.json` file (in the skill's assets):
+Use the `epidemic-dataviz-theme.json` file (in the skill root folder):
 
 ```json
 {
@@ -540,7 +543,7 @@ or Altair (`alt.Scale(range=CATEGORICAL)`). See `resources/streamlit/README.md`.
 - Highlight focus with primary color, recede others to neutral
 - Remove top/right chart borders
 - Use direct labels on lines when possible
-- Use centered 7-day moving average for daily data
+- Use trailing 7-day moving average for daily data (§4.3)
 - Use `tabular-nums` for digit alignment
 
 ✗ DON'T:
@@ -591,7 +594,7 @@ Resource files in the skill:
 - `scripts/generate_examples.py` — runnable script that produces all reference example PNGs
 - `scripts/generate_sample_data.py` — produces the 12 sample CSV datasets
 - `scripts/quickstart_with_sample_data.py` — runnable demo: reads sample-data, applies guideline
-- `tests/test_palette.py` — 80 automated tests (palette correctness + sample-data integrity + R/Quarto/Streamlit cross-file consistency)
+- `tests/test_palette.py` — 84 automated tests (palette correctness + sample-data integrity + R/Quarto/Streamlit cross-file consistency)
 - `assets/examples/*.png` — pre-generated reference images (canonical "DO" examples used across reference files)
 - `assets/examples/dont-vs-do/*.png` — **8 side-by-side ✗ DON'T / ✓ DO comparisons** for the most common rule violations (truncated Y-axis, red-as-categorical, rainbow bars, 3D pie, too-many-slices, spaghetti-lines vs M2, chartjunk, alphabetical-sort vs value-sort). Use when explaining "why not X" during review or training.
 - `assets/examples/quickstart/*.png` — examples produced by reading sample-data
@@ -599,14 +602,16 @@ Resource files in the skill:
 - `assets/sample-data/README.md` — data dictionary explaining every column
 - `epidemic-dataviz-palette.csv` — full color table for Excel users
 - `epidemic-dataviz-theme.json` — Power BI theme file
+
+Repo-level files (**outside the skill folder** — paths are relative to the repository root, so they are only available when working in the full repo at https://github.com/drhao/epi-dataviz-styleguide, not when `skill/` was installed on its own):
 - `resources/quarto/_brand.yml` + `epidemic.scss` — Quarto branding (document + plots) and HTML SCSS theme
 - `resources/streamlit/config.toml` — Streamlit app theme (chrome) + charting guidance in its README
 - `resources/office-templates/*.xlsx` — pre-built Excel chart templates (5 patterns: bar, line, stacked, mono-stacked, pie)
 - `resources/office-templates/epidemic-report-template.pptx` — PowerPoint report template (6 slides, embedded PNGs)
 - `docs/guideline-slides-summary.html` / `.pdf` — slide-format guide, summary version (14 slides, 5-min skim)
 - `docs/guideline-slides-full.html` / `.pdf` — slide-format guide, full version (22 slides, 30-min walkthrough)
-- `dataviz-guideline.html` — interactive visual reference (full document)
-- `dataviz-guideline.pdf` — printable full document
+- `docs/guideline.html` — interactive visual reference (full document)
+- `docs/guideline.pdf` — printable full document
 
 **When modifying the palette**, always run the tests first (`python tests/test_palette.py`) — they catch contrast violations, missing colors, color-blindness regressions, AND sample-data inconsistencies (sum-to-100 violations, monotonicity breaks, encoding issues).
 

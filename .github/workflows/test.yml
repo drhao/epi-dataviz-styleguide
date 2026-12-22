@@ -1,8 +1,8 @@
 name: CI
 
 # 自動跑核心驗證,避免規範漂移與測試 regression
-# - test_palette.py:80 個 palette + 跨檔案一致性自動化測試
-# - check_drift.py:18 個跨文件概念覆蓋 + 過時用詞檢查
+# - test_palette.py:84 個 palette + 跨檔案一致性自動化測試
+# - check_drift.py:21 個跨文件概念覆蓋 + 過時用詞檢查
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install matplotlib numpy pytest
 
-      - name: Run test_palette.py (80 tests)
+      - name: Run test_palette.py (84 tests)
         run: python3 skill/tests/test_palette.py
 
       - name: Run check_drift.py (cross-file consistency)

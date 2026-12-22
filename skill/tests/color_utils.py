@@ -106,7 +106,8 @@ def simulate_cvd(hex_str, cvd_type):
 
 def color_distance(hex1, hex2):
     """
-    計算兩色感知距離（CIE76 簡化，於 sRGB 線性空間計算歐氏距離）
+    計算兩色距離：sRGB(0-255,gamma 編碼)空間的歐氏距離。
+    注意:這是簡化近似,**不是** CIE76 / CIELAB ΔE,門檻值僅供相對比較
     回傳 0..~441 (越大越能區分)
     """
     r1, g1, b1 = hex_to_rgb(hex1)

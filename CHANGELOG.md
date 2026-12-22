@@ -4,92 +4,6 @@
 
 ---
 
-## [1.0.0] - 2026-05-21
-
-首次正式發布。
-
-### Added · 新增
-
-#### 色彩系統
-- 主色階 10 級（`#F6F9F6` ~ `#253423`），以 `#739A6D` Sage Green 為主色 500
-- 中性色階 10 級，帶極微綠色色溫與主色協調
-- 類別配色 6 色（綠 → 藍 → 黃 → 鴨綠 → 銅 → 梅）依優先順序
-- 強調色家族 4 色（Alert Red、Terracotta、Clay、Caution Amber）
-- 序列色階 7 級（單向：低 → 高）
-- 發散色階 7 級（雙向：負 ← 中 → 正，中性過渡色 `#F2F3F2` 非純白）
-- 語意色 4 種（Success / Warning / Danger / Info）
-- 折線專用加深版色彩（解決細線對比不足問題）
-- **單色組合 6 組**（`focus_2`、`scale_3` ~ `scale_7`）：用於序數資料（嚴重度、年齡、波次、劑次等）
-
-#### 規範文件
-- 4 項核心原則（清晰優先、誠實呈現、一致性、負責任溝通）
-- 9 種圖表類型詳細規範：直條／折線／區域／堆疊／圓餅／散佈／直方盒鬚／人口金字塔／面量，**加 1 種橫向規範：單色使用情境**
-- 4 種配色搭配模式（Pattern A/B/C/D），**新增 Pattern E（單色色階）**
-- HTML/PDF 圖表範例新增 2 張單色 Chart.js 範例（chart11 單色堆疊、chart12 單色折線）
-- 新增 `AGENTS.md` — 給 AI agent 的歡迎信,讓 Claude Code 等工具能快速進入狀況
-- 新增 `dev-tools/` — 維護者用的開發工具
-  - `build_pdf.py`：從 HTML 重新生成 PDF（支援相對路徑與兩步驟流程）
-  - `check_drift.py`：跨檔案一致性檢查（自動化 Level 3 階段四的 grep 流程）
-  - `chart.umd.js`：Chart.js 4.4.0 本地副本（PDF 渲染用）
-- 直條圖比例規範（barPercentage × categoryPercentage）
-- 折線可讀性 5 項技巧
-- 7 日移動平均的「中心對齊」標準
-- 圓餅圖條件使用準則
-- 日期軸格式化規範（短期 / 每週 / 跨月跨年）
-
-#### 多格式交付
-- HTML 互動式網頁版（22 KB，含 13 張即時繪製圖表）
-- PDF 列印版（22 頁 A4）
-- Markdown 全文版（便於 Notion／GitHub 引用）
-- **GitHub Pages 站台**（`docs/index.html` 作為公開入口頁，含格式選擇、使用者導覽、範例圖預覽）
-
-#### AI Agent Skill 套件
-- SKILL.md 主進入點（push-style description 提高觸發率）
-- 9 個 references/*.md 詳細圖表規範
-- Python 共用色票模組 `epidemic_palette.py`
-  - `apply_style()` 一鍵套用 matplotlib 樣式
-  - `centered_ma()` 中心對齊移動平均
-  - `hide_y_axis()` 隱藏已標註數值的 Y 軸
-  - `format_date_axis_daily/weekly/monthly()` 三種日期軸格式
-- `generate_examples.py` 自動產生 19 張範例 PNG
-- `generate_sample_data.py` 自動產生 12 個 CSV 資料集
-- `quickstart_with_sample_data.py` 示範如何整合使用
-
-#### 工具支援
-- Excel 用色票對照表（CSV，含 HEX/RGB/用途）
-- Power BI 主題檔（JSON，可直接匯入）
-
-#### 範例資料集（虛構）
-- 28 天每日新增（含週末填報效應）
-- 三波疫情每日數據
-- 同期比較含歷史範圍
-- 22 縣市發生率與人口
-- 變異株消長
-- 疫苗 1/2/3 劑覆蓋率
-- 年齡 × 嚴重度
-- 跨年接種狀態
-- 接種率 vs. 重症率
-- 年齡 × 性別
-- 區域住院天數（1200 筆）
-- 縣市 × 月份矩陣
-
-#### 自動化測試
-- 72 個 pytest 案例，雙模式運作（pytest 或直接 python 執行）
-- 8 個測試類別：HEX 格式、色彩完整性、色階順序、WCAG 對比度、色覺障礙、移動平均、樣式套用、跨檔案一致性、範例資料完整性
-- 三層 WCAG 對比門檻：文字 4.5、圖形 3.0、填色 2.4
-- 三種色覺障礙模擬（Protanopia、Deuteranopia、Tritanopia）
-
-### Design Decisions · 設計決策
-
-- **主色選擇 `#739A6D`**：HSL(112°, 18%, 52%) 鼠尾草綠，中明度低彩度自然色系，傳達穩重平和可信賴的調性，適合需要嚴謹、不引發恐慌的正式溝通場景
-- **紅色獨立為強調色**：疫情情境中紅色具強烈情緒效應，不可作為一般類別色，僅用於警示
-- **配色順序綠藍黃**：避免「紅綠對立」造成的色盲困擾，且綠藍黃在色覺障礙下可區分性最佳
-- **折線使用加深版**：主色 500 對白底對比僅 3.20，細線時不夠清楚；折線專用 600 對比 4.52 過 AA
-- **Trailing 7 日移動平均**:本日含前 6 日(i-6 到 i)。對齊 WHO/CDC/JHU 等公開儀表板的通用慣例,即時 dashboard 場景亦適用(無需未來資料)。前 6 天使用自適應窗口(累積平均)避免線段斷裂。
-  - *註:v1.0 初版採 centered MA(i-3 到 i+3),於 Unreleased 階段改為 trailing,理由見下方 Changed 段。*
-
----
-
 ## [Unreleased]
 
 ### Added · 新增(色彩系統擴充)
@@ -102,6 +16,22 @@
   - 同步:`skill/scripts/epidemic_palette.R` 加 `EPI_*_SCALE` 5 個常數 + `EPI_CATEGORICAL_SCALES` list、`skill/SKILL.md` §1.2.1、`docs/guideline.md` §3.1.1、`resources/palette.csv` 加 50 個 entries
   - 測試:`test_palette.py` 新增 3 個驗證(各色階 10 級、500 必為 base、單調 luminance 遞減)── 80 → 83 個測試
   - `dev-tools/check_drift.py` 新增「類別色完整 10 級色階」CHECK
+
+### Fixed · 修正(一致性清理)
+
+- **`skill/SKILL.md` 殘留的 centered MA 用詞** ── §7.2 Chart.js 註解與 §8 DO 清單仍寫 centered,與 §4.3 的 trailing 規定矛盾,已改為 trailing
+- **`skill/SKILL.md` §6 色覺障礙描述過度宣稱** ── 原文稱 6 色「remains distinguishable」;實際僅前 3 色通過嚴格門檻,Slate Blue ↔ Teal 在紅/綠色盲下近乎同色(測試已記錄為已知限制)。改為明確說明限制與「必須加第二視覺通道」的要求
+- **`skill/SKILL.md` / `SKILL-README.md` 失效路徑** ── `dataviz-guideline.{html,pdf,md}` 不存在,改指向 `docs/guideline.*`;並標明 `resources/`、`docs/` 屬 repo 層級,單獨安裝 `skill/` 時不可用
+- **`skill/epidemic-dataviz-palette.csv` 未同步** ── 補上 50 個類別色階 entries,與 `resources/palette.csv` 一致
+- **`docs/examples/` 8 張首頁範例 PNG 為舊版副本** ── 重新自 `skill/assets/examples/` 同步
+- **`test_palette.py` 無 pytest 時無法直接執行** ── 頂端 `import pytest` 改為可選(內建最小替身),文件所稱「不需 pytest」恢復屬實
+- **`color_utils.color_distance` docstring** ── 原稱 CIE76,實為 sRGB 歐氏距離,已更正說明
+- **文件數字漂移** ── 測試數(80 → 84)、drift 檢查數(18/20 → 21)、範例 PNG 數(19 → 26)、「10 種圖表」(實為 9 種圖表 + 單色規範 + M1/M2)等散落於 README / AGENTS / CONTRIBUTING / SKILL / 投影片 / CI 的數字統一更正
+- **`CHANGELOG.md` 版本順序** ── 改為新版在上(Unreleased → 1.1.0 → 1.0.0)
+
+### Changed · 變更
+
+- **`trailing_ma()` 新增 `decimals` 參數**(Python 與 R)── 預設 `0` 維持原行為(回傳整數);發生率、陽性率等小數資料可傳 `1`/`2` 或 `None`(不取整),避免小數值被取整為 0/1。新增 1 個測試(83 → 84)
 
 ## [1.1.0] - 2026-06-09
 
@@ -290,6 +220,92 @@
   - 測試 `TestCenteredMA` 改名為 `TestTrailingMA`,新增 1 個邊界測試(73 個測試全綠)
 - **依賴鐵則措辭精煉**:`AGENTS.md` 與 `CONTRIBUTING.md`「不引入新外部相依」精煉為「不引入新 **runtime** 相依」(`skill/` 仍維持 matplotlib + numpy;`dev-tools/` 可使用 playwright / openpyxl / python-pptx 等工具型依賴)
 - `README.md`、`SKILL.md` 等 6 處測試數量說法從 65 統一為 72(實際 `test_palette.py` 共 72 個測試)
+
+---
+
+## [1.0.0] - 2026-05-21
+
+首次正式發布。
+
+### Added · 新增
+
+#### 色彩系統
+- 主色階 10 級（`#F6F9F6` ~ `#253423`），以 `#739A6D` Sage Green 為主色 500
+- 中性色階 10 級，帶極微綠色色溫與主色協調
+- 類別配色 6 色（綠 → 藍 → 黃 → 鴨綠 → 銅 → 梅）依優先順序
+- 強調色家族 4 色（Alert Red、Terracotta、Clay、Caution Amber）
+- 序列色階 7 級（單向：低 → 高）
+- 發散色階 7 級（雙向：負 ← 中 → 正，中性過渡色 `#F2F3F2` 非純白）
+- 語意色 4 種（Success / Warning / Danger / Info）
+- 折線專用加深版色彩（解決細線對比不足問題）
+- **單色組合 6 組**（`focus_2`、`scale_3` ~ `scale_7`）：用於序數資料（嚴重度、年齡、波次、劑次等）
+
+#### 規範文件
+- 4 項核心原則（清晰優先、誠實呈現、一致性、負責任溝通）
+- 9 種圖表類型詳細規範：直條／折線／區域／堆疊／圓餅／散佈／直方盒鬚／人口金字塔／面量，**加 1 種橫向規範：單色使用情境**
+- 4 種配色搭配模式（Pattern A/B/C/D），**新增 Pattern E（單色色階）**
+- HTML/PDF 圖表範例新增 2 張單色 Chart.js 範例（chart11 單色堆疊、chart12 單色折線）
+- 新增 `AGENTS.md` — 給 AI agent 的歡迎信,讓 Claude Code 等工具能快速進入狀況
+- 新增 `dev-tools/` — 維護者用的開發工具
+  - `build_pdf.py`：從 HTML 重新生成 PDF（支援相對路徑與兩步驟流程）
+  - `check_drift.py`：跨檔案一致性檢查（自動化 Level 3 階段四的 grep 流程）
+  - `chart.umd.js`：Chart.js 4.4.0 本地副本（PDF 渲染用）
+- 直條圖比例規範（barPercentage × categoryPercentage）
+- 折線可讀性 5 項技巧
+- 7 日移動平均的「中心對齊」標準
+- 圓餅圖條件使用準則
+- 日期軸格式化規範（短期 / 每週 / 跨月跨年）
+
+#### 多格式交付
+- HTML 互動式網頁版（22 KB，含 13 張即時繪製圖表）
+- PDF 列印版（22 頁 A4）
+- Markdown 全文版（便於 Notion／GitHub 引用）
+- **GitHub Pages 站台**（`docs/index.html` 作為公開入口頁，含格式選擇、使用者導覽、範例圖預覽）
+
+#### AI Agent Skill 套件
+- SKILL.md 主進入點（push-style description 提高觸發率）
+- 9 個 references/*.md 詳細圖表規範
+- Python 共用色票模組 `epidemic_palette.py`
+  - `apply_style()` 一鍵套用 matplotlib 樣式
+  - `centered_ma()` 中心對齊移動平均
+  - `hide_y_axis()` 隱藏已標註數值的 Y 軸
+  - `format_date_axis_daily/weekly/monthly()` 三種日期軸格式
+- `generate_examples.py` 自動產生 19 張範例 PNG
+- `generate_sample_data.py` 自動產生 12 個 CSV 資料集
+- `quickstart_with_sample_data.py` 示範如何整合使用
+
+#### 工具支援
+- Excel 用色票對照表（CSV，含 HEX/RGB/用途）
+- Power BI 主題檔（JSON，可直接匯入）
+
+#### 範例資料集（虛構）
+- 28 天每日新增（含週末填報效應）
+- 三波疫情每日數據
+- 同期比較含歷史範圍
+- 22 縣市發生率與人口
+- 變異株消長
+- 疫苗 1/2/3 劑覆蓋率
+- 年齡 × 嚴重度
+- 跨年接種狀態
+- 接種率 vs. 重症率
+- 年齡 × 性別
+- 區域住院天數（1200 筆）
+- 縣市 × 月份矩陣
+
+#### 自動化測試
+- 72 個 pytest 案例，雙模式運作（pytest 或直接 python 執行）
+- 8 個測試類別：HEX 格式、色彩完整性、色階順序、WCAG 對比度、色覺障礙、移動平均、樣式套用、跨檔案一致性、範例資料完整性
+- 三層 WCAG 對比門檻：文字 4.5、圖形 3.0、填色 2.4
+- 三種色覺障礙模擬（Protanopia、Deuteranopia、Tritanopia）
+
+### Design Decisions · 設計決策
+
+- **主色選擇 `#739A6D`**：HSL(112°, 18%, 52%) 鼠尾草綠，中明度低彩度自然色系，傳達穩重平和可信賴的調性，適合需要嚴謹、不引發恐慌的正式溝通場景
+- **紅色獨立為強調色**：疫情情境中紅色具強烈情緒效應，不可作為一般類別色，僅用於警示
+- **配色順序綠藍黃**：避免「紅綠對立」造成的色盲困擾，且綠藍黃在色覺障礙下可區分性最佳
+- **折線使用加深版**：主色 500 對白底對比僅 3.20，細線時不夠清楚；折線專用 600 對比 4.52 過 AA
+- **Trailing 7 日移動平均**:本日含前 6 日(i-6 到 i)。對齊 WHO/CDC/JHU 等公開儀表板的通用慣例,即時 dashboard 場景亦適用(無需未來資料)。前 6 天使用自適應窗口(累積平均)避免線段斷裂。
+  - *註:v1.0 初版採 centered MA(i-3 到 i+3),於 v1.1.0 改為 trailing,理由見 [1.1.0] 的 Changed 段。*
 
 ---
 
