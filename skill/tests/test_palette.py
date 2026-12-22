@@ -10,7 +10,33 @@ test_palette.py
 """
 import sys
 import os
-import pytest
+
+try:
+    import pytest
+except ImportError:  # 無 pytest 時用最小替身,讓 `python test_palette.py` 仍可執行
+    class _Mark:
+        def __init__(self, name, args):
+            self.name, self.args = name, args
+
+    class _SkipException(Exception):
+        pass
+
+    class _PytestShim:
+        class mark:
+            @staticmethod
+            def parametrize(argnames, argvalues):
+                def deco(fn):
+                    fn.pytestmark = getattr(fn, "pytestmark", []) + [
+                        _Mark("parametrize", (argnames, argvalues))]
+                    return fn
+                return deco
+
+        @staticmethod
+        def skip(reason=""):
+            raise _SkipException(reason)
+
+    _PytestShim.skip.Exception = _SkipException
+    pytest = _PytestShim()
 
 # 把 scripts/ 加入 import 路徑
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -405,6 +431,15 @@ class TestTrailingMA:
         ma = ep.trailing_ma(data, window=7)
         # 最後一個值應是 data[-7:] 平均
         assert ma[-1] == round(sum(data[-7:]) / 7)
+
+    def test_decimals_preserves_fractional_data(self):
+        """發生率等小數資料:decimals 可保留小數,None 不取整;預設仍為整數"""
+        data = [0.4, 0.6, 1.2, 0.3]
+        assert ep.trailing_ma(data, window=7, decimals=1) == [0.4, 0.5, 0.7, 0.6]
+        raw = ep.trailing_ma(data, window=7, decimals=None)
+        assert abs(raw[1] - 0.5) < 1e-9 and abs(raw[3] - 0.625) < 1e-9
+        default = ep.trailing_ma([10, 11], window=7)
+        assert default == [10, 10] and all(isinstance(v, int) for v in default)
 
     def test_window_size_3(self):
         """支援不同 window 大小"""

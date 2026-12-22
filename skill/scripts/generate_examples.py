@@ -54,7 +54,7 @@ def bar_chart_examples():
     hide_y_axis(ax)
     save(fig, "01a-bar-single-focus")
 
-    # B. 密集每日直條 + 中心對齊移動平均（使用日期物件）
+    # B. 密集每日直條 + trailing 7 日移動平均（使用日期物件）
     from datetime import date, timedelta
     fig, ax = plt.subplots(figsize=(9, 4.5))
     # 建立 28 天的日期序列（截至範例日 2026-05-21）
