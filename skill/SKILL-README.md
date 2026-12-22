@@ -26,7 +26,8 @@ epidemic-dataviz/
 │   ├── update_skill.py               ← 版本檢查與同意後更新
 │   ├── generate_examples.py          ← 一鍵產生所有範例 PNG
 │   ├── generate_sample_data.py       ← 產生 12 個範例 CSV 資料集
-│   └── quickstart_with_sample_data.py ← 示範：讀資料 + 套用指引
+│   ├── quickstart_with_sample_data.py ← 示範：讀資料 + 套用指引
+│   └── opendata_examples.py          ← 真實資料示範：直接連線讀取疾管署開放資料（需網路）
 │
 ├── tests/                            ← 自動化測試（93 案例）
 │   ├── test_palette.py
@@ -37,7 +38,8 @@ epidemic-dataviz/
 │
 ├── assets/
 │   ├── examples/                     ← 29 張標準範例 PNG（22 張圖表 + 7 張 M1/M2/M3）
-│   │   └── quickstart/               ← 4 張從 sample-data 產生的示範
+│   │   ├── quickstart/               ← 4 張從 sample-data 產生的示範
+│   │   └── opendata/                 ← 7 張用疾管署開放資料畫的真實資料範例 + 說明
 │   └── sample-data/                  ← 12 個範例 CSV + 資料字典
 │       ├── 01-daily-cases.csv
 │       ├── 02-weekly-waves.csv

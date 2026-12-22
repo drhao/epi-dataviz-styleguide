@@ -204,6 +204,9 @@ python3 generate_sample_data.py
 
 # 跑 quickstart（讀 sample-data 並繪圖）
 python3 quickstart_with_sample_data.py
+
+# 真實資料範例（直接連線讀取疾管署開放資料，需網路；資料不存進 repo）
+python3 opendata_examples.py
 ```
 
 ## 跑測試
