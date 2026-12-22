@@ -96,6 +96,7 @@ RULES = [
     ("pie-explode", YELLOW, "圓餅圖的切片被拉開"),
     ("dual-axis", YELLOW, "雙軸圖(規範尚未涵蓋)"),
     ("no-source", YELLOW, "圖上找不到資料來源"),
+    ("source-is-filename", YELLOW, "資料來源寫的是檔名,不是真正的來源"),
     ("lint-error", YELLOW, "某條規則無法檢查這張圖(lint 的限制)"),
 ]
 
@@ -577,12 +578,29 @@ def _rule_title(fig, axes, texts):
                       "圖表沒有標題。請加上說明這張圖回答什麼問題的標題。", "SKILL.md §9")
 
 
+_SOURCE_WORD = re.compile(r"來源|出處|source", re.I)
+_FILE_NAME = re.compile(
+    r"[\w\-.]+\.(csv|tsv|txt|xlsx?|xlsm|ods|json|parquet|feather|sav|dta|rds|rdata|sqlite|db)\b",
+    re.I)
+
+
 def _rule_source(fig, axes, texts):
-    if not any(re.search(r"來源|出處|source", t.get_text(), re.I) for _, t in texts):
+    sources = [t.get_text() for _, t in texts if _SOURCE_WORD.search(t.get_text())]
+    if not sources:
         yield Finding(YELLOW, "no-source", "整張圖",
                       "圖上找不到資料來源(含「來源」或 Source 的文字)。"
-                      "對外或進報告的圖請在底部標示資料來源。",
-                      "SKILL.md §9")
+                      "對外或進報告的圖請在底部標示資料來源。"
+                      "不知道來源時不要填檔名、也不要自行編寫:先不標,交付時詢問使用者。",
+                      "SKILL.md §9.1")
+        return
+    for text in sources:
+        hit = _FILE_NAME.search(text)
+        if hit:
+            yield Finding(YELLOW, "source-is-filename", "整張圖",
+                          f"資料來源寫的是檔名「{hit.group(0)}」。檔名不是資料來源;"
+                          f"知道真正的來源就改寫,不知道就拿掉這行,交付時詢問使用者。",
+                          "SKILL.md §9.1")
+            return
 
 
 def _rule_small_text(fig, axes, texts):
