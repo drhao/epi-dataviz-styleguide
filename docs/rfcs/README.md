@@ -69,5 +69,6 @@ Stage 4 ── 後續迭代
 |---|---|---|---|
 | [2026-06-01](./2026-06-01-uncertainty.md) | 不確定性視覺化 | Active | 2026-06-09 |
 | [2026-06-02](./2026-06-02-small-multiples.md) | Small Multiples 版面 modifier | Active | 2026-06-09 |
+| [2026-12-01](./2026-12-01-data-completeness.md) | 資料完整性 modifier(M3):通報延遲與缺值 | Draft v3 | ── |
 
 採納後請更新本表。
