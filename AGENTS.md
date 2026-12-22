@@ -137,7 +137,7 @@ python3 dev-tools/build_pdf.py
 - ❌ 不要為了讓測試通過而調整測試門檻
 - ❌ 不要修改主色 `#739A6D`
 - ❌ 不要引入新的 runtime 相依：`skill/scripts/` 與 `skill/tests/` 維持 matplotlib + numpy。`dev-tools/` 可視需要使用工具型依賴（已有 playwright；office 樣板用 openpyxl + python-pptx），但要在 `dev-tools/README.md` 標示為 dev-only 安裝
-- ❌ 不要把真實個資放進 `skill/assets/sample-data/`（所有範例資料必須虛構）
+- ❌ 不要把真實個資放進 `skill/assets/sample-data/`（所有範例資料必須虛構）。真實資料範例(`opendata_examples.py`)執行時才連線讀取公開的彙總統計,資料檔不進 repo
 - ❌ 不要在公開 commit message 中提及敏感資訊（repo 公開可見）
 - ❌ 不要直接修改 `docs/guideline.pdf`——它從 HTML 自動生成,改 HTML 後跑 `build_pdf.py`
 - ❌ 不要手改 `GENERATED` 區塊、`palette.csv`、Power BI JSON 裡的色值——它們從 `tokens/palette.json` 生成,改 token 後跑 `build_tokens.py`
@@ -155,6 +155,7 @@ python3 dev-tools/build_pdf.py
 | 重生範例 PNG | `python3 skill/scripts/generate_examples.py` | 色票或範例改了之後 |
 | 重生範例資料 | `python3 skill/scripts/generate_sample_data.py` | 範例 CSV 需更新時 |
 | 跑 quickstart | `python3 skill/scripts/quickstart_with_sample_data.py` | 驗證讀資料+繪圖整合 |
+| 重畫真實資料範例 | `python3 skill/scripts/opendata_examples.py` | 需網路;直接讀疾管署開放資料,不存檔。圖會隨資料更新而變,不在 CI 範圍 |
 
 ## 跟維護者互動的建議
 

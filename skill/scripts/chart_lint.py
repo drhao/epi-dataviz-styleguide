@@ -61,6 +61,9 @@ Mark = namedtuple("Mark", "kind rgb alpha family base npoints label style artist
 
 # 規範最小字級是資料來源註腳的 10px(SKILL.md §5);matplotlib 以 pt 計,1pt = 4/3 px
 MIN_FONT_PT = 7.5
+# 相鄰刻度標籤之間至少要留的空隙,以字級的倍數計(0.5 = 半個字寬)。
+# 依據:本指引全部範例圖的最小間距都在 1 個字寬以上;實際出過問題的圖是 0.32
+MIN_TICK_GAP_EM = 0.5
 # 強調色(紅/橙系)占資料元素的比例(SKILL.md §1.3:少量使用,< 20%)
 ACCENT_SHARE_WARN = 0.20
 ACCENT_SHARE_FAIL = 0.50
@@ -84,6 +87,7 @@ RULES = [
     ("date-as-text", RED, "時間軸的日期是文字而不是日期物件"),
     ("no-title", RED, "整張圖沒有標題"),
     ("text-too-small", RED, "有文字小於 7.5pt(規範最小字級 10px)"),
+    ("tick-labels-overlap", RED, "座標軸相鄰的刻度標籤重疊,或間距不到半個字寬"),
     ("accent-share", YELLOW, "紅/橙系強調色占資料元素 20% 以上"),
     ("slate-teal-together", YELLOW, "同一個子圖同時用 Slate Blue 與 Teal,且看不出第二個區分方式"),
     ("many-lines", YELLOW, "同一個子圖有超過 7 條彩色實線"),
@@ -627,6 +631,58 @@ def _rule_small_text(fig, axes, texts):
                       "SKILL.md §5")
 
 
+def _tick_label_boxes(axis, renderer, horizontal):
+    """這條軸上實際會畫出來的刻度標籤:(沿軸方向的起點, 終點, 文字, 字級 px)"""
+    ax = axis.axes
+    box = ax.get_window_extent(renderer)
+    lo, hi = (box.x0, box.x1) if horizontal else (box.y0, box.y1)
+    out = []
+    for tick in list(axis.get_major_ticks()) + list(axis.get_minor_ticks()):
+        for label in (tick.label1, tick.label2):
+            text = label.get_text().strip()
+            if not (label.get_visible() and text):
+                continue
+            if label.get_rotation() % 90:      # 斜放的標籤無法用外框判斷
+                return []
+            ext = label.get_window_extent(renderer)
+            a, b = (ext.x0, ext.x1) if horizontal else (ext.y0, ext.y1)
+            if (a + b) / 2 < lo - 1 or (a + b) / 2 > hi + 1:   # 刻度在顯示範圍外
+                continue
+            out.append((a, b, text.replace("\n", " "),
+                        label.get_fontsize() * ax.figure.dpi / 72))
+    return sorted(out)
+
+
+def _rule_tick_overlap(fig, axes, texts):
+    if hasattr(fig, "draw_without_rendering"):
+        fig.draw_without_rendering()           # 排版後才有刻度標籤的實際位置
+    else:
+        fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    total = len(axes)
+    for i, ax in enumerate(axes):
+        if not ax.axison or getattr(ax, "name", "") != "rectilinear":
+            continue
+        for axis, zh, horizontal in ((ax.xaxis, "X", True), (ax.yaxis, "Y", False)):
+            if not axis.get_visible():
+                continue
+            boxes = _tick_label_boxes(axis, renderer, horizontal)
+            hits = [(prev, cur) for prev, cur in zip(boxes, boxes[1:])
+                    if cur[0] - prev[1] < MIN_TICK_GAP_EM * min(prev[3], cur[3])]
+            if not hits:
+                continue
+            overlapped = sum(1 for prev, cur in hits if cur[0] < prev[1])
+            prev, cur = min(hits, key=lambda h: h[1][0] - h[0][1])   # 最擠的一對
+            kind = (f"其中 {overlapped} 處互相重疊" if overlapped
+                    else "沒有重疊,但間距不到半個字寬,縮小顯示時會連在一起")
+            yield Finding(RED, "tick-labels-overlap", _where(ax, i, total),
+                          f"{zh} 軸有 {len(hits)} 處相鄰的刻度標籤擠在一起({kind}),"
+                          f"例如「{prev[2]}」與「{cur[2]}」。"
+                          f"請減少標示的刻度(例如每季或每隔幾期標一次)、縮短標籤文字,"
+                          f"或加大圖{'寬' if horizontal else '高'}。",
+                          "SKILL.md §9.2")
+
+
 def _rule_figure_background(fig, axes, texts):
     rgba = fig.get_facecolor()
     if rgba[3] > 0 and min(_rgb255(rgba)) < 250:
@@ -635,7 +691,8 @@ def _rule_figure_background(fig, axes, texts):
                       "SKILL.md §6")
 
 
-FIGURE_RULES = [_rule_title, _rule_source, _rule_small_text, _rule_figure_background]
+FIGURE_RULES = [_rule_title, _rule_source, _rule_small_text, _rule_tick_overlap,
+                _rule_figure_background]
 
 
 # ============== 對外介面 ==============

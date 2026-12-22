@@ -638,7 +638,7 @@ Rules:
 - **A data source you do not know is the one thing you ask about — at delivery.** Do not put the file name there and do not make a source up. Leave the source line off, let the `no-source` item stand, and when you deliver the chart ask the user what the source is (its name, and the period the data covers if it is time-bound) so you can add it. This is one question at the end, not a stop in the middle of the task. `source-is-filename` means the chart carries exactly such a placeholder: remove it and ask.
 - **Fix the chart, not the lint.** Do not edit `chart_lint.py`, loosen its constants, or work around a finding (e.g. hiding an element just to silence a rule).
 - If the user explicitly wants something that a `必修` item forbids, do what they ask and tell them which rule the chart departs from. Do not present such a chart as conforming.
-- **`pass:` does not mean the chart is good.** The lint cannot see overlapping labels, a legend on top of the data, or missing glyphs. §9.2 is still required.
+- **`pass:` does not mean the chart is good.** The lint measures one kind of overlap only — adjacent tick labels on an axis (`tick-labels-overlap`). It cannot see data labels or annotations that collide, a legend on top of the data, text cut off at the edge, or missing glyphs. §9.2 is still required.
 - No matplotlib figure (R, Chart.js, Excel, Power BI, a chart someone else made) or the lint cannot run → skip §9.1, say so if it matters, and do §9.2.
 
 ### 9.2 Look at the Rendered Chart
@@ -687,10 +687,12 @@ Resource files in the skill:
 - `scripts/generate_examples.py` — runnable script that produces all reference example PNGs
 - `scripts/generate_sample_data.py` — produces the 12 sample CSV datasets
 - `scripts/quickstart_with_sample_data.py` — runnable demo: reads sample-data, applies guideline
+- `scripts/opendata_examples.py` — real-data demo (needs network): reads Taiwan CDC open data straight from its URLs, nothing stored in the skill. Shows what fictional data never does: a source line a reader can trace, the date basis, epidemiological-week start dates (`epi_week_start()`, not ISO weeks), annotating the Lunar New Year artefact, and M3 for a month that has not ended
 - `tests/test_palette.py` — 93 automated tests (palette correctness + sample-data integrity + R/Quarto/Streamlit cross-file consistency)
 - `assets/examples/*.png` — pre-generated reference images (canonical "DO" examples used across reference files)
 - `assets/examples/dont-vs-do/*.png` — **8 side-by-side ✗ DON'T / ✓ DO comparisons** for the most common rule violations (truncated Y-axis, red-as-categorical, rainbow bars, 3D pie, too-many-slices, spaghetti-lines vs M2, chartjunk, alphabetical-sort vs value-sort). Use when explaining "why not X" during review or training.
 - `assets/examples/quickstart/*.png` — examples produced by reading sample-data
+- `assets/examples/opendata/*.png` — 7 charts drawn from real Taiwan CDC open data (snapshot of one run; `README.md` there lists datasets, licences and the data date)
 - `assets/sample-data/*.csv` — 12 realistic-but-fictional datasets covering all chart types
 - `assets/sample-data/README.md` — data dictionary explaining every column
 - `epidemic-dataviz-palette.csv` — full color table for Excel users

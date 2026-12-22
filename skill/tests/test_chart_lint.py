@@ -453,6 +453,41 @@ def test_file_name_is_not_a_source():
     assert "source-is-filename" not in _with_source("詳見 appendix.csv")
 
 
+def _monthly_bars(tick_every, rotation=0, width=9.5):
+    """24 個月的每月直條;tick_every=1 逐月標示(1 月帶年份),3 為每季標一次"""
+    from datetime import date
+    import matplotlib.dates as mdates
+    months = [date(2025 + i // 12, i % 12 + 1, 1) for i in range(24)]
+    fig, ax = plt.subplots(figsize=(width, 4.8))
+    ax.bar(months, range(1, 25), color=ep.PRIMARY, width=22)
+    shown = months[::tick_every]
+    ax.set_xticks([mdates.date2num(d) for d in shown])
+    ax.set_xticklabels([f"{d.year} {d.month}月" if d.month == 1 else f"{d.month}月"
+                        for d in shown], rotation=rotation)
+    ax.set_title("每月病例數", loc="left")
+    return fig
+
+
+def test_tick_labels_overlap():
+    # 逐月標 24 個月:沒有真的重疊,但「12月」與「2026 1月」幾乎相連(實際出過的問題)
+    findings = _lint(_monthly_bars(1))
+    hit = [f for f in findings if f.rule == "tick-labels-overlap"]
+    assert len(hit) == 1 and hit[0].level == cl.RED, findings
+    assert "X 軸" in hit[0].message and "12月」與「2026 1月" in hit[0].message, hit[0].message
+    # 圖更窄時標籤真的重疊
+    msg = [f.message for f in _lint(_monthly_bars(1, width=5))
+           if f.rule == "tick-labels-overlap"]
+    assert msg and "互相重疊" in msg[0], msg
+    # 每季標一次就沒事;斜放的標籤無法用外框判斷,不回報
+    assert "tick-labels-overlap" not in _rules(_lint(_monthly_bars(3)))
+    assert "tick-labels-overlap" not in _rules(_lint(_monthly_bars(1, rotation=45)))
+    # Y 軸:類別太多、圖太矮
+    fig, ax = plt.subplots(figsize=(6, 2))
+    ax.barh([f"第 {i} 區" for i in range(30)], range(30, 0, -1), color=ep.PRIMARY)
+    ax.set_title("各區病例數", loc="left")
+    assert any(f.rule == "tick-labels-overlap" and "Y 軸" in f.message for f in _lint(fig))
+
+
 def test_small_text():
     fig, ax = _fig()
     ax.bar(["甲", "乙"], [3, 5], color=ep.PRIMARY)
