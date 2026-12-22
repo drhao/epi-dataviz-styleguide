@@ -3,6 +3,8 @@
 本目錄包含色票模組的自動化測試。每次修改 `scripts/epidemic_palette.py` 或相關色票檔（CSV、JSON）後，請執行測試以確保未破壞指引核心承諾。
 
 > 另有 `test_update_skill.py`:`scripts/update_skill.py`(版本檢查與同意後更新)的測試。以本機 git repo 充當遠端,不連網,只需標準函式庫與 git。執行:`python test_update_skill.py`。以下說明的是色票測試 `test_palette.py`。
+>
+> 另有 `test_chart_lint.py`:`scripts/chart_lint.py`(圖表 lint)的測試。用三組資料驗證:`generate_examples.py` 的每一張標準範例不得出現「必修」;`generate_dont_vs_do.py` 每組錯誤示範的左半必須被指定規則抓到、右半不得出現「必修」;每條規則各有會觸發與不會觸發的小圖。只畫圖不存檔,需要 matplotlib + numpy。執行:`python test_chart_lint.py`。**新增或修改標準範例、錯誤示範後請跑這支測試** ── 範例若違反規則,會在這裡被擋下。
 
 ## 測試涵蓋範圍
 

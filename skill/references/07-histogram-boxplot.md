@@ -139,12 +139,14 @@ ax.set_xlabel("年齡")
 ax.set_ylabel("人數")
 
 # 盒鬚圖
-bp = ax.boxplot(data_groups, labels=labels, patch_artist=True,
+bp = ax.boxplot(data_groups, patch_artist=True,
                 widths=0.55,
                 medianprops=dict(color=PRIMARY_DARKER, linewidth=2),
                 flierprops=dict(marker="o", markersize=4,
                                 markerfacecolor=NEUTRAL["400"],
                                 markeredgecolor="none", alpha=0.5))
+# 類別標籤另外設定:boxplot 的 labels= 在 matplotlib 3.11 移除,tick_labels= 在 3.9 才有
+ax.set_xticklabels(labels)
 for patch in bp["boxes"]:
     patch.set_facecolor(PRIMARY)
     patch.set_alpha(0.7)

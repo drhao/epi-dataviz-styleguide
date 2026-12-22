@@ -6,6 +6,24 @@
 
 ## [Unreleased]
 
+### Added · 新增(交付前檢查:圖表 lint 與看圖自檢)
+
+- **圖表 lint** ── 新增 `skill/scripts/chart_lint.py`(matplotlib + numpy)。讀取實際的 matplotlib 圖表物件,核對量得出來的規則,只回報事實、不評美醜;只讀取,不修改也不擋下圖表
+  - 用法:`python3 chart_lint.py my_chart.py`(檢查該腳本每次 `savefig` 的圖,不必改程式)或 `lint(fig)`;`--rules` 列出全部規則
+  - 兩級:**必修**(規範明文要求或禁止,且從圖上能確定)14 條、**需判斷**(需要知道資料意義才能判斷)13 條。每張圖的輸出以 `pass:` / `warn:` / `fail:` 開頭;有必修時結束代碼為 1
+  - 必修:直條圖數值軸不含 0、色票外顏色與色階、發散色階中點純白、強調色占一半以上、折線用 Mustard 原色、類別超過上限、上右邊框、3D、圓餅超過 4 片或加陰影、日期用文字、沒有標題、文字小於 7.5pt
+  - 色票色與白底混合的淺化色(M3 未完整區段)視為色票色;色票常數直接取自 `epidemic_palette.py`,改 token 後 lint 會跟著變
+  - 範圍:只認得 matplotlib(含以它為底的套件);R、Excel、Power BI 不在範圍內
+- **看圖自檢** ── `skill/SKILL.md` §9 工作流程新增第 10、11 步與 §9.1、§9.2;Quick Decision Tree 新增 step 9
+  - §9.1:lint 各種輸出該怎麼處理;「需判斷」由 agent 自己決定、不逐項詢問使用者,但保留的項目要在交付時說明是哪幾項與理由;修圖而不是改 lint;使用者明確要求的例外要說明偏離哪條規則;通過不代表圖沒問題
+  - §9.2:交付前打開輸出的圖檔實際看一次(適用所有工具),依序檢查五項;先修最嚴重的、最多兩輪;無法看圖時交付時要明說,不得把沒看過的圖說成檢查過
+- 新增 `skill/tests/test_chart_lint.py`(40 項),納入 CI。三組資料:29 張標準範例不得出現必修;8 組錯誤示範的左半必須被指定規則抓到、右半不得出現必修;每條規則各有會觸發與不會觸發的小圖
+- `skill/SKILL-README.md` 新增給人看的說明;`skill/tests/README.md`、`AGENTS.md` 工具表同步
+
+### Fixed · 修正(盒鬚圖在不同 matplotlib 版本的相容性)
+
+- **盒鬚圖範例在 matplotlib 3.11 以上無法執行** ── `generate_examples.py` 與 `references/07-histogram-boxplot.md` 的範例程式碼用了 `boxplot(labels=…)`,該參數在 matplotlib 3.11 移除;`quickstart_with_sample_data.py` 用的 `tick_labels=` 則在 3.9 以前不存在。三處都改為 `boxplot()` 後另外呼叫 `ax.set_xticklabels()`,新舊版皆可執行。圖的輸出不變(同一環境下新舊寫法產出的 PNG 逐位元相同),未重產範例圖
+
 ## [1.2.1] - 2026-12-22
 
 繼 v1.2.0 後的 PATCH 版本。重點:**AI agent 版本檢查與使用者同意後的協助更新 + R 函式色值改為引用生成常數**。規範內容、色值、圖表輸出皆無變動。無 BREAKING change。
@@ -396,6 +414,10 @@
 - [ ] **R 版函式實測** ── `split_incomplete()`、`mark_incomplete()`、`trailing_ma()` 缺值行為尚未在 R 環境實際執行
 - [ ] **未納入 token 生成的色值** ── `SKILL.md`、`docs/`、Office 樣板仍需人工同步
 - [ ] **`guideline.pdf` 頁數納入 drift 檢查** ── 文件中的頁數目前不受自動驗證
+- [ ] **標準範例補上資料來源** ── `SKILL.md` §9 要求圖表底部標示資料來源,但 29 張標準範例都沒有(lint 對每一張都回報「需判斷:no-source」)
+- [ ] **錯誤示範的圓餅類別上限與規範不一致** ── `generate_dont_vs_do.py` 的圖上標題與 `docs/dont-vs-do.html` 寫「類別 ≤ 5」「> 5」,規範(`SKILL.md` §4.5、`05-pie-chart.md`、`guideline.md`)是 2–4 類;修正需重產 2 張 PNG
+- [ ] **範例 `01c` 的強調色比例剛好 20%** ── 規範寫「< 20%」,範例為 10 根中 2 根;需決定規範改為「≤ 20%」或調整範例
+- [ ] **R 版圖表 lint** ── 目前 lint 只支援 matplotlib;R 版需先讓 CI 能執行 R
 - [ ] Tableau 主題檔
 - [ ] Looker Studio 色票
 - [ ] 視覺回歸測試（pytest-mpl）
