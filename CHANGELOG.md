@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
+繼 v1.2.1 後的 MINOR 版本。重點:**AI agent 交付前多兩道檢查 ── 圖表 lint 與看圖自檢**。圖表規範與色值皆無變動;變的是 agent 畫完圖之後要做的事。無 BREAKING change。
+
+### 對使用者的說明
+
+> - **AI agent 使用者**:agent 交付圖表前會多做兩件事 ── 用 `chart_lint.py` 檢查 matplotlib 圖表,並打開輸出的圖檔實際看一次。有「需判斷」的項目被保留時,agent 會在交付時用一兩句話說明,不會逐項回頭詢問
+> - **Python `import` 用戶**:既有程式碼不需修改。想自己檢查圖表可執行 `python scripts/chart_lint.py my_chart.py`
+> - **使用 matplotlib 3.11 以上者**:盒鬚圖範例程式碼已修正(原寫法在 3.11 會報錯)
+> - 已安裝 v1.2.1 者,agent 會在下一次版本檢查時告知有新版並詢問是否更新;v1.2.0 以前仍需手動更新一次
+
 ### Added · 新增(交付前檢查:圖表 lint 與看圖自檢)
 
 - **圖表 lint** ── 新增 `skill/scripts/chart_lint.py`(matplotlib + numpy)。讀取實際的 matplotlib 圖表物件,核對量得出來的規則,只回報事實、不評美醜;只讀取,不修改也不擋下圖表
@@ -426,6 +437,7 @@
 
 ---
 
+[1.3.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.3.0
 [1.2.1]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.2.1
 [1.2.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.2.0
 [1.1.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.1.0
