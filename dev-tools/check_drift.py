@@ -693,6 +693,45 @@ def check_documented_counts() -> list[dict]:
     return results
 
 
+# ============== 版本號同步 ==============
+# CHANGELOG 最上面的已發布版本是權威值;以下各處必須與它一致。
+# SKILL.md 的 metadata.version 會被「Version Check」拿去和遠端 tag 比較,
+# 發版時漏改會讓所有使用者一直收到(或永遠收不到)更新提醒。
+VERSION_CLAIMS = [
+    # (檔案, regex, 取 "full" = X.Y.Z 或 "minor" = X.Y)
+    ("skill/SKILL.md", r'^\s*version:\s*"?(\d+\.\d+\.\d+)"?\s*$', "full"),
+    ("README.md", r"badge/version-(\d+\.\d+)-", "minor"),
+    ("skill/SKILL-README.md", r"^v(\d+\.\d+) · ", "minor"),
+    ("docs/guideline.md", r"Version (\d+\.\d+) · ", "minor"),
+    ("AGENTS.md", r"版本對應 v(\d+\.\d+)", "minor"),
+]
+
+
+def latest_released_version() -> str:
+    """CHANGELOG.md 第一個 `## [X.Y.Z]` 標題的版本號。"""
+    text = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", text, re.MULTILINE)
+    if not m:
+        raise SystemExit("✗ CHANGELOG.md 找不到 `## [X.Y.Z]` 版本標題")
+    return m.group(1)
+
+
+def check_version_sync() -> tuple[str, list[str]]:
+    """回傳 (CHANGELOG 最新版本, 不一致說明列表)。"""
+    latest = latest_released_version()
+    expected = {"full": latest, "minor": latest.rsplit(".", 1)[0]}
+    problems = []
+    for relpath, pattern, kind in VERSION_CLAIMS:
+        text = (REPO_ROOT / relpath).read_text(encoding="utf-8")
+        found = re.findall(pattern, text, re.MULTILINE)
+        if not found:
+            problems.append(f"{relpath}:找不到版本號(pattern 可能已失效)")
+        for v in found:
+            if v != expected[kind]:
+                problems.append(f"{relpath}:寫 {v},應為 {expected[kind]}")
+    return latest, problems
+
+
 def check_generated_files() -> tuple[list[str], dict[str, str]]:
     """色票交付檔是否與 tokens/palette.json 一致(委派給 build_tokens.py)。"""
     sys.path.insert(0, str(HERE))
@@ -872,10 +911,21 @@ def main():
                   f"文件中 {r['found']} 處皆相符")
     print()
 
+    # === 版本號同步檢查 ===
+    print("【版本號同步檢查】(以 CHANGELOG 最新已發布版本為準)")
+    print()
+    latest_version, version_problems = check_version_sync()
+    if not version_problems:
+        print(f"  ✓ 版本 {latest_version}:{len(VERSION_CLAIMS)} 處皆相符")
+    else:
+        for p in version_problems:
+            print(f"  ✗ {p}")
+    print()
+
     # === 總結 ===
     print("=" * 60)
     all_passed = ((passed_checks == total_checks) and (not deprecated_findings)
-                  and generated_ok and counts_ok)
+                  and generated_ok and counts_ok and not version_problems)
     if all_passed:
         print("✓ 所有檢查通過")
         print("=" * 60)
@@ -887,6 +937,7 @@ def main():
         print("  - 若新增規範:在 CHECKS 列表中加入對應的 Check 項目")
         print("  - 若取代用詞:在 DEPRECATED_TERMS 中加入舊用詞")
         print("  - 若色票生成檔不一致:跑 python3 dev-tools/build_tokens.py")
+        print("  - 若版本號不符:發版時把上列各處改成 CHANGELOG 的最新版本")
         print("  - 若文件數字不符:把上列各處改成實際值(不要改計數邏輯來遷就文件)")
         print("  - 修改完檔案後,重跑本腳本確認")
         print("=" * 60)

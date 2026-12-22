@@ -4,6 +4,21 @@
 
 ---
 
+## [Unreleased]
+
+### Added · 新增(版本檢查與更新)
+
+- **AI agent 版本檢查,以及使用者同意後的協助更新** ── 新增 `skill/scripts/update_skill.py`(僅用標準函式庫與 git)、`skill/SKILL.md` 的 `metadata.version` 與「Version Check」段落
+  - **檢查**:agent 每次使用 skill 時執行 `update_skill.py check`;腳本自行判斷是否到期(成功後 30 天、失敗後 7 天),到期才以 `git ls-remote` 讀取公開 repo 的版本標籤。有新版時,agent 在完成工作後告知並詢問是否更新
+  - **更新**:使用者當下明確同意後才執行 `update_skill.py apply vX.Y.Z` ── 下載該標籤、驗證是本 skill 且版本相符、完整備份到 `~/.epidemic-dataviz-backups/`、整個資料夾換新;任何一步失敗即還原
+  - **界線**:不傳送使用者資料;只從官方 repo 下載;不執行下載內容;拒絕含符號連結的內容;不降版;不覆寫維護者的 git clone;排程或無人值守時不更新;檢查與更新都不得阻擋或延誤畫圖
+  - 可關閉(`update_skill.py off`);唯一的常態寫入是 skill 資料夾內的 `.last-update-check`
+  - 新增 `skill/tests/test_update_skill.py`(以本機 git repo 充當遠端,不連網),納入 CI
+  - `dev-tools/check_drift.py` 新增「版本號同步檢查」:以 CHANGELOG 最新版本為準,驗證 `SKILL.md` 的 `metadata.version`、README badge、`SKILL-README.md`、`guideline.md`、`AGENTS.md` 一致
+  - `skill/SKILL-README.md` 新增給人看的說明(檢查與更新各做什麼、備份位置、如何還原與關閉)
+
+---
+
 ## [1.2.0] - 2026-12-22
 
 繼 v1.1.0 後的 MINOR 版本。重點:**第 3 個規範 modifier(M3 資料完整性:通報延遲與缺值)+ 6 個類別色完整 10 級色階 + 色票改由單一 token 檔生成 + 一致性清理**。無 BREAKING change。

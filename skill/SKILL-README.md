@@ -133,3 +133,32 @@ python generate_examples.py
 ## 版本
 
 v1.2 · 2026.12 · 疫情分析應用版
+
+### 版本檢查與更新
+
+AI agent 每次使用本 skill 時會執行 `scripts/update_skill.py check`。腳本自己判斷是否到期,大約每 30 天才真的連網一次。規則寫在 `SKILL.md` 最後的「Version Check」。
+
+**檢查**
+
+- **做什麼**:對公開 repo 執行一次 `git ls-remote`,只讀取版本標籤清單,和 `SKILL.md` 開頭的 `metadata.version` 比較。有新版時,agent 會在完成你交辦的工作後告知,並詢問是否要更新
+- **不做什麼**:不傳送你的資料或圖表內容;不會因為檢查失敗而影響畫圖
+- **寫入什麼**:只有 skill 資料夾內的 `.last-update-check`(一行:日期 + 結果)
+- **無法連外的環境**:檢查會靜默失敗,7 天後才再試,不影響使用
+
+**更新(你同意後才會發生)**
+
+你回答「好」之後,agent 執行 `scripts/update_skill.py apply vX.Y.Z`:
+
+1. 從官方 repo 下載該版本標籤,確認內容確實是本 skill、版本號與標籤相符
+2. 把目前安裝的整個 skill 資料夾備份到 `~/.epidemic-dataviz-backups/epidemic-dataviz-<舊版本>-<時間>/`
+3. 以新版資料夾**整個取代**舊的。你在舊資料夾裡改過或加過的檔案不會帶到新版,但都在備份裡
+4. 任何一步失敗就還原,已安裝的 skill 維持原狀
+
+- 每一次更新都要你當下明確同意;同意只對那一個版本有效。排程或無人值守的執行不會更新,只會回報有新版
+- 只從官方 repo 下載,不執行下載內容裡的程式
+- 如果 skill 資料夾就是本 repo 的 git clone(維護者),腳本會拒絕覆寫,請用 `git pull`
+- **還原舊版**:刪除現有資料夾,把備份複製回原位置即可。備份不會自動清除,確認新版沒問題後可自行刪除
+
+**關閉提醒**:跟 agent 說「不要再提醒新版本」,或執行 `python3 scripts/update_skill.py off`(`on` 恢復)。
+
+**自己動手**:也可以完全不透過 agent ── 到 [Releases](https://github.com/drhao/epi-dataviz-styleguide/releases) 下載新版,以其中 `skill/` 的內容取代原本安裝的資料夾。
