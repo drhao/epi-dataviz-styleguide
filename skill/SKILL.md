@@ -2,7 +2,7 @@
 name: epidemic-dataviz
 description: Apply the organization's epidemic data visualization standards when creating ANY chart, plot, dashboard, or visualization related to epidemic, public health, or disease surveillance data. Use this skill whenever the user requests visualizations involving case counts, mortality, vaccination, variants, hospitalization, age distribution, geographic spread, R/Rt values, or any other epidemiological metric — even if they don't explicitly mention "guideline" or "standards". This skill covers color palettes (sage green primary #739A6D with strict ordering: green → blue → yellow → neutral → red accents), chart proportions (bar widths, line thickness), chart type selection, accessibility requirements (WCAG AA), and tool-specific implementations for Python (matplotlib/seaborn/plotly), JavaScript (Chart.js, D3, Plotly.js), R (ggplot2), Quarto (_brand.yml/SCSS), Streamlit, Excel/PowerBI themes, and HTML/CSS.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   repository: "https://github.com/drhao/epi-dataviz-styleguide"
 ---
 
