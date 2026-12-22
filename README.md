@@ -44,7 +44,7 @@
 | Excel 使用者                   | [`resources/palette.csv`](./resources/palette.csv) |
 | Power BI 開發者               | [`resources/powerbi-theme.json`](./resources/powerbi-theme.json) |
 | 用 Claude Code / Codex 開發  | [`skill/`](./skill/) 整個資料夾 |
-| 想看某個圖表類型的詳細規範    | [`skill/references/`](./skill/references/) 9 個 .md 檔 |
+| 想看某個圖表類型的詳細規範    | [`skill/references/`](./skill/references/)（9 種圖表 + 單色規範 + M1／M2） |
 | 想要範例疫情資料測試         | [`skill/assets/sample-data/`](./skill/assets/sample-data/) |
 
 ## Repo 結構
@@ -64,20 +64,27 @@ epi-dataviz-styleguide/
 │   ├── guideline.md       ← Markdown 全文
 │   ├── guideline-slides-summary.{html,pdf}  ← 投影片摘要版(14 張,5 分鐘)
 │   ├── guideline-slides-full.{html,pdf}     ← 投影片完整版(22 張,30 分鐘)
-│   └── examples/          ← 首頁引用的範例圖
+│   ├── dont-vs-do.html    ← Do/Don't 對照範例頁
+│   ├── quickstart-by-role.md / prompt-examples.md
+│   ├── rfcs/              ← 規範新增提案(RFC)
+│   └── examples/          ← 首頁引用的範例圖(skill/assets/examples 的副本)
 │
 ├── skill/                 ← AI agent skill 套件
 │   ├── SKILL.md
 │   ├── SKILL-README.md
-│   ├── references/        ← 10 種圖表的詳細規範
+│   ├── references/        ← 9 種圖表 + 單色規範 + M1/M2 modifier
 │   ├── scripts/           ← Python / R 色票模組 + 範例腳本
-│   ├── tests/             ← 80 個自動化測試
+│   ├── tests/             ← 84 個自動化測試
 │   └── assets/
 │       ├── examples/      ← 預生成範例 PNG
 │       └── sample-data/   ← 12 個範例 CSV 資料集
 │
+├── tokens/
+│   └── palette.json       ← 色票唯一權威源(各交付檔由此生成)
+│
 ├── dev-tools/             ← 維護者用的開發工具
 │   ├── README.md
+│   ├── build_tokens.py    ← 從 tokens/palette.json 生成色票交付檔
 │   ├── build_pdf.py       ← 從 HTML 重生 PDF
 │   ├── check_drift.py     ← 跨檔案一致性檢查
 │   └── chart.umd.js       ← Chart.js 本地副本
@@ -85,6 +92,7 @@ epi-dataviz-styleguide/
 └── resources/             ← 工具直接匯入用
     ├── palette.csv
     ├── powerbi-theme.json
+    ├── office-templates/   ← Excel / PowerPoint 預生成樣板
     ├── quarto/             ← Quarto _brand.yml + epidemic.scss + README
     └── streamlit/          ← Streamlit config.toml + README
 ```
@@ -188,7 +196,7 @@ ggplot(df, aes(x, y, fill = grp)) +
 ```bash
 cd skill/scripts
 
-# 重新生成 19 張範例 PNG
+# 重新生成 26 張範例 PNG
 python3 generate_examples.py
 
 # 重新生成 12 個範例 CSV
@@ -203,7 +211,7 @@ python3 quickstart_with_sample_data.py
 ```bash
 cd skill/tests
 
-# 方式 A：直接執行（不需 pytest）
+# 方式 A：直接執行（不需 pytest,僅需 matplotlib + numpy）
 python3 test_palette.py
 
 # 方式 B：使用 pytest
@@ -211,7 +219,7 @@ pip install pytest
 pytest test_palette.py -v
 ```
 
-80 個測試涵蓋 8 個面向：HEX 格式、色彩完整性、色階順序、WCAG 對比度、色覺障礙、移動平均、樣式套用、跨檔案一致性（含 R／Quarto／Streamlit 交付檔值級比對）、範例資料完整性。
+84 個測試涵蓋 9 個面向：HEX 格式、色彩完整性、色階順序、WCAG 對比度、色覺障礙、移動平均、樣式套用、跨檔案一致性（含 R／Quarto／Streamlit 交付檔值級比對）、範例資料完整性。
 
 修改色票時 **務必先跑測試**，避免破壞核心承諾。
 
@@ -219,7 +227,7 @@ pytest test_palette.py -v
 
 請參考 [`CONTRIBUTING.md`](./CONTRIBUTING.md)，重點：
 
-1. **改色票** → 編輯 `skill/scripts/epidemic_palette.py` → 跑測試 → 同步更新 CSV/JSON
+1. **改色票** → 編輯 `tokens/palette.json` → `python3 dev-tools/build_tokens.py` 生成各交付檔 → 跑測試
 2. **改規範文字** → 編輯 `skill/SKILL.md` 與對應的 `skill/references/*.md`
 3. **重大改版** → 同步更新 `docs/guideline.{html,pdf,md}` 三種格式
 4. **更新版本** → 更新 `CHANGELOG.md`

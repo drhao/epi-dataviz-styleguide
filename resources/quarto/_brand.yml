@@ -16,6 +16,7 @@ meta:
 
 color:
   palette:
+    # BEGIN GENERATED: palette — 由 dev-tools/build_tokens.py 依 tokens/palette.json 生成,請勿手改此區塊
     sage:        "#739A6D"   # 主色 500
     sage-dark:   "#5D7F58"   # 主色 600（折線、連結）
     sage-darker: "#374C34"   # 主色 800（標題、重點均線）
@@ -33,6 +34,7 @@ color:
     neutral-300: "#CACFC9"
     neutral-100: "#F2F3F1"
     white:       "#FFFFFF"
+    # END GENERATED: palette
   foreground: neutral-900
   background: white
   primary: sage

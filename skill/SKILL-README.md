@@ -26,13 +26,13 @@ epidemic-dataviz/
 │   ├── generate_sample_data.py       ← 產生 12 個範例 CSV 資料集
 │   └── quickstart_with_sample_data.py ← 示範：讀資料 + 套用指引
 │
-├── tests/                            ← 自動化測試（80 案例）
+├── tests/                            ← 自動化測試（84 案例）
 │   ├── test_palette.py
 │   ├── color_utils.py
 │   └── README.md
 │
 ├── assets/
-│   ├── examples/                     ← 19 張標準範例 PNG
+│   ├── examples/                     ← 26 張標準範例 PNG（22 張圖表 + 4 張 M1/M2）
 │   │   └── quickstart/               ← 4 張從 sample-data 產生的示範
 │   └── sample-data/                  ← 12 個範例 CSV + 資料字典
 │       ├── 01-daily-cases.csv
@@ -105,26 +105,30 @@ python generate_examples.py
 
 本套件是「AI agent 工具用版本」。同一份指引另有：
 
-- `dataviz-guideline.html` — 完整互動式網頁版（人類閱讀）
-- `dataviz-guideline.pdf` — 列印版（22 頁 A4）
-- `dataviz-guideline.md` — Markdown 全文版（GitHub / Notion）
+（以下在完整 repo 的 `docs/` 下，不在 skill 資料夾內）
+
+- `docs/guideline.html` — 完整互動式網頁版（人類閱讀）
+- `docs/guideline.pdf` — 列印版（22 頁 A4）
+- `docs/guideline.md` — Markdown 全文版（GitHub / Notion）
 
 當組織需要更新指引時，建議**先修改 SKILL.md 與 references/**（agent 用），再同步至 HTML / PDF 版本。
 
 **修改色票時的驗證流程：**
 
 ```bash
-# 1. 修改 scripts/epidemic_palette.py
+# 1. 在完整 repo 中:編輯 tokens/palette.json,再跑
+#      python3 dev-tools/build_tokens.py
+#    (scripts/epidemic_palette.py / .R 的色彩常數、CSV、JSON 都由它生成,
+#     不要手改 GENERATED 區塊;tokens/ 與 dev-tools/ 屬 repo 層級)
 # 2. 執行測試
 cd tests/
 python test_palette.py        # 或 pytest test_palette.py -v
-# 3. 同步更新 CSV / JSON
-# 4. 重新生成範例圖
+# 3. 重新生成範例圖
 cd ../scripts/
 python generate_examples.py
 ```
 
-測試會自動檢查 80 個案例：HEX 格式、WCAG 對比度、色覺障礙友善、移動平均正確性、跨檔案一致性（含 R／Quarto／Streamlit 交付檔）。詳見 `tests/README.md`。
+測試會自動檢查 84 個案例：HEX 格式、WCAG 對比度、色覺障礙友善、移動平均正確性、跨檔案一致性（含 R／Quarto／Streamlit 交付檔）。詳見 `tests/README.md`。
 
 ## 版本
 

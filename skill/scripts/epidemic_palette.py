@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 import os
 
+# BEGIN GENERATED: palette — 由 dev-tools/build_tokens.py 依 tokens/palette.json 生成,請勿手改此區塊
 # === 主色階 ===
 PRIMARY        = "#739A6D"
 PRIMARY_LIGHT  = "#B4C9B1"
@@ -184,6 +185,7 @@ DIVERGING = [
     "#F2F3F2",
     "#D8C5C0", "#BC8776", "#965440",
 ]
+# END GENERATED: palette
 
 
 def _build_font_list(use_chinese):
@@ -286,8 +288,15 @@ def apply_style(use_chinese=True):
     })
 
 
-def trailing_ma(data, window=7):
+def trailing_ma(data, window=7, decimals=0):
     """Trailing 移動平均（本日含前 window-1 日,即 i-6 到 i)
+
+    Args:
+        data: 數值序列
+        window: 窗口天數(預設 7)
+        decimals: 四捨五入位數。預設 0 → 回傳整數(適用病例數等計數資料)。
+                  **發生率、陽性率等小數資料請傳 1 或 2,或傳 None 不取整**,
+                  否則小數值會被取整成 0/1 而失真。
 
     前 window-1 天因為窗口不足,使用自適應窗口(從第 1 天累積到當天)避免斷線。
     採用 trailing 而非 centered 因為:
@@ -295,10 +304,15 @@ def trailing_ma(data, window=7):
       2. 即時 dashboard 場景無未來資料可用
       3. 不需要在不同情境切換不同 MA 演算法
     """
+    def _round(v):
+        if decimals is None:
+            return v
+        return round(v) if decimals == 0 else round(v, decimals)
+
     n = len(data)
     return [
-        round(sum(data[max(0, i - window + 1):i + 1]) /
-              min(window, i + 1))
+        _round(sum(data[max(0, i - window + 1):i + 1]) /
+               min(window, i + 1))
         for i in range(n)
     ]
 

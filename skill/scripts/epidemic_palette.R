@@ -18,6 +18,7 @@
 #     sysfonts::font_add_google("Noto Serif TC", "Noto Serif TC")
 #     showtext::showtext_auto()
 
+# BEGIN GENERATED: palette — 由 dev-tools/build_tokens.py 依 tokens/palette.json 生成,請勿手改此區塊
 # === 主色階 ===
 EPI_PRIMARY        <- "#739A6D"
 EPI_PRIMARY_LIGHT  <- "#B4C9B1"
@@ -135,6 +136,7 @@ EPI_DIVERGING <- c(
   "#F2F3F2",
   "#D8C5C0", "#BC8776", "#965440"
 )
+# END GENERATED: palette
 
 
 # === 取色輔助 ===
@@ -239,10 +241,11 @@ theme_epi <- function(base_size = 11,
 #'
 #' @param data   數值向量
 #' @param window 窗口大小（預設 7）
-trailing_ma <- function(data, window = 7) {
+trailing_ma <- function(data, window = 7, decimals = 0) {
   n <- length(data)
   vapply(seq_len(n), function(i) {
     lo <- max(1L, i - window + 1L)
-    round(mean(data[lo:i]))
+    m <- mean(data[lo:i])
+    if (is.null(decimals)) m else round(m, decimals)
   }, numeric(1))
 }
