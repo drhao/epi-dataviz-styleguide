@@ -14,6 +14,7 @@ $font-family-sans-serif: "Noto Sans TC", -apple-system, "Segoe UI", sans-serif !
 $headings-font-family:   "Noto Serif TC", Georgia, serif !default;
 $font-family-monospace:  "IBM Plex Mono", "SFMono-Regular", monospace !default;
 
+// BEGIN GENERATED: defaults — 由 dev-tools/build_tokens.py 依 tokens/palette.json 生成,請勿手改此區塊
 // 主色與語意色（Bootstrap 變數）
 $primary:   #739A6D !default;
 $secondary: #587A9D !default;
@@ -27,8 +28,10 @@ $body-color:     #444C43 !default;   // Neutral 700
 $body-bg:        #FFFFFF !default;
 $link-color:     #5D7F58 !default;   // 主色 600（對白底過 AA）
 $headings-color: #374C34 !default;   // 主色 800
+// END GENERATED: defaults
 
 /*-- scss:rules --*/
+// BEGIN GENERATED: rules — 由 dev-tools/build_tokens.py 依 tokens/palette.json 生成,請勿手改此區塊
 // 類別配色 CSS 變數，供自訂圖表 / 表格 / Observable 使用
 :root {
   --epi-cat-1: #739A6D;
@@ -46,6 +49,7 @@ $headings-color: #374C34 !default;   // 主色 800
 .callout.callout-style-default > .callout-header {
   background-color: #F6F9F6;
 }
+// END GENERATED: rules
 
 // 數值表格對齊（tabular-nums）
 .table td,

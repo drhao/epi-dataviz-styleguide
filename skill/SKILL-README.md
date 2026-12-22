@@ -116,12 +116,14 @@ python generate_examples.py
 **修改色票時的驗證流程：**
 
 ```bash
-# 1. 修改 scripts/epidemic_palette.py
+# 1. 在完整 repo 中:編輯 tokens/palette.json,再跑
+#      python3 dev-tools/build_tokens.py
+#    (scripts/epidemic_palette.py / .R 的色彩常數、CSV、JSON 都由它生成,
+#     不要手改 GENERATED 區塊;tokens/ 與 dev-tools/ 屬 repo 層級)
 # 2. 執行測試
 cd tests/
 python test_palette.py        # 或 pytest test_palette.py -v
-# 3. 同步更新 CSV / JSON
-# 4. 重新生成範例圖
+# 3. 重新生成範例圖
 cd ../scripts/
 python generate_examples.py
 ```

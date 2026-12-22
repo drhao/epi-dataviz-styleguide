@@ -79,8 +79,12 @@ epi-dataviz-styleguide/
 │       ├── examples/      ← 預生成範例 PNG
 │       └── sample-data/   ← 12 個範例 CSV 資料集
 │
+├── tokens/
+│   └── palette.json       ← 色票唯一權威源(各交付檔由此生成)
+│
 ├── dev-tools/             ← 維護者用的開發工具
 │   ├── README.md
+│   ├── build_tokens.py    ← 從 tokens/palette.json 生成色票交付檔
 │   ├── build_pdf.py       ← 從 HTML 重生 PDF
 │   ├── check_drift.py     ← 跨檔案一致性檢查
 │   └── chart.umd.js       ← Chart.js 本地副本
@@ -223,7 +227,7 @@ pytest test_palette.py -v
 
 請參考 [`CONTRIBUTING.md`](./CONTRIBUTING.md)，重點：
 
-1. **改色票** → 編輯 `skill/scripts/epidemic_palette.py` → 跑測試 → 同步更新 CSV/JSON
+1. **改色票** → 編輯 `tokens/palette.json` → `python3 dev-tools/build_tokens.py` 生成各交付檔 → 跑測試
 2. **改規範文字** → 編輯 `skill/SKILL.md` 與對應的 `skill/references/*.md`
 3. **重大改版** → 同步更新 `docs/guideline.{html,pdf,md}` 三種格式
 4. **更新版本** → 更新 `CHANGELOG.md`

@@ -103,6 +103,8 @@ scales = {
 
 
 print("=== 生成的色階 ===\n")
+# 以下為提案值。採用時把 HEX 填進 tokens/palette.json 的 categorical_scales,
+# 再跑 python3 dev-tools/build_tokens.py(不要直接貼進 epidemic_palette.py)。
 for name in ["slate", "mustard", "teal", "bronze", "plum"]:
     scale = scales[name]
     print(f"{name.upper()}_SCALE = [")

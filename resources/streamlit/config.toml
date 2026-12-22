@@ -7,9 +7,11 @@
 # 不直接控制圖表配色。圖表請用 matplotlib（import epidemic_palette 後
 # apply_style()），或 plotly / altair 並指定類別色序，詳見本資料夾 README.md。
 
+# BEGIN GENERATED: theme — 由 dev-tools/build_tokens.py 依 tokens/palette.json 生成,請勿手改此區塊
 [theme]
 primaryColor = "#739A6D"             # Sage 主色：互動元件、滑桿、選取、連結
 backgroundColor = "#FFFFFF"          # 主背景
 secondaryBackgroundColor = "#F2F3F1" # 側欄／卡片背景（Neutral 100）
 textColor = "#181B18"                # 內文（Neutral 900）
 font = "sans serif"
+# END GENERATED: theme
