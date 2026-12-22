@@ -147,6 +147,7 @@ python3 dev-tools/build_pdf.py
 | 工具 | 路徑 | 用途 |
 |------|------|------|
 | 跑測試 | `python3 skill/tests/test_palette.py` | 驗證色彩規範 |
+| 跑圖表 lint 測試 | `python3 skill/tests/test_chart_lint.py` | 改了範例圖、錯誤示範或 `chart_lint.py` 之後;標準範例不得出現「必修」 |
 | 生成色票交付檔 | `python3 dev-tools/build_tokens.py` | 改了 `tokens/palette.json` 之後 |
 | 檢查生成檔同步 | `python3 dev-tools/build_tokens.py --check` | 上版前;CI 也會跑 |
 | 重生 PDF | `python3 dev-tools/build_pdf.py` | HTML 改了之後同步 PDF |

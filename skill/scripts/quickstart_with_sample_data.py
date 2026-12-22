@@ -142,12 +142,14 @@ def example_region_boxplot():
     data = [groups[r] for r in sorted_regions]
 
     fig, ax = plt.subplots(figsize=(8, 4.5))
-    bp = ax.boxplot(data, tick_labels=sorted_regions, patch_artist=True,
+    bp = ax.boxplot(data, patch_artist=True,
                     widths=0.55,
                     medianprops=dict(color=PRIMARY_DARKER, linewidth=2),
                     flierprops=dict(marker="o", markersize=4,
                                     markerfacecolor=NEUTRAL["400"],
                                     markeredgecolor="none", alpha=0.5))
+    # 類別標籤另外設定:boxplot 的 labels= 在 matplotlib 3.11 移除,tick_labels= 在 3.9 才有
+    ax.set_xticklabels(sorted_regions)
     for patch in bp["boxes"]:
         patch.set_facecolor(PRIMARY)
         patch.set_alpha(0.7)

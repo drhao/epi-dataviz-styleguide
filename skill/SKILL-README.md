@@ -22,12 +22,16 @@ epidemic-dataviz/
 ├── scripts/                          ← 可執行的 Python 程式 + R 色票模組
 │   ├── epidemic_palette.py           ← 共用色票模組（可 import）
 │   ├── epidemic_palette.R            ← R / ggplot2 版色票模組（色票值同 .py）
+│   ├── chart_lint.py                 ← 圖表 lint：檢查 matplotlib 圖表是否符合指引
+│   ├── update_skill.py               ← 版本檢查與同意後更新
 │   ├── generate_examples.py          ← 一鍵產生所有範例 PNG
 │   ├── generate_sample_data.py       ← 產生 12 個範例 CSV 資料集
 │   └── quickstart_with_sample_data.py ← 示範：讀資料 + 套用指引
 │
 ├── tests/                            ← 自動化測試（93 案例）
 │   ├── test_palette.py
+│   ├── test_chart_lint.py            ← 圖表 lint 的測試
+│   ├── test_update_skill.py          ← 版本檢查與更新的測試
 │   ├── color_utils.py
 │   └── README.md
 │
@@ -90,6 +94,34 @@ python generate_examples.py
 #### 查詢特定圖表規範
 
 直接打開 `references/` 中對應的 .md 檔閱讀。
+
+#### 交付前檢查圖表（lint 與看圖自檢）
+
+照規範寫程式，不保證畫出來的圖沒問題。交付前有兩道檢查，規則寫在 `SKILL.md` §9.1、§9.2，agent 會自動做；你自己畫圖時也可以用。
+
+**1. 圖表 lint（只適用 matplotlib）**
+
+```bash
+python scripts/chart_lint.py my_chart.py      # 檢查這支腳本存的每一張圖，不必改程式
+python scripts/chart_lint.py --rules          # 列出全部規則
+```
+
+它讀取實際的圖表物件，逐項核對量得出來的規則，只回報事實、不評美醜，也不會修改或擋下你的圖。結果分兩級：
+
+| 級別 | 意思 | 例子 |
+|------|------|------|
+| **必修** | 規範明文要求或禁止，而且從圖上就能確定 | 直條圖 Y 軸沒有從 0 開始、用了色票以外的顏色、圓餅圖超過 4 片、上右邊框沒移除、日期用文字 |
+| **需判斷** | 要知道資料的意義才能判斷，由畫圖的人決定 | 紅色是否真的是警示、橫條圖是否該排序、圖上沒有資料來源 |
+
+「需判斷」的項目 agent 不會逐項回頭問你：它自己決定要修掉還是保留，保留的會在交付時用一兩句話告訴你是哪幾項、理由是什麼，你不同意可以要它改。
+
+每張圖的輸出第一個字是結果：`pass:`（沒發現問題）、`warn:`（只有需判斷）、`fail:`（有必修）。有必修時結束代碼為 1，可以接在自己的流程裡。
+
+**2. 看圖自檢（任何工具畫的圖都適用）**
+
+lint 看不到標籤重疊、圖例蓋住資料、中文變成方框這類問題。所以 agent 交付前要打開輸出的圖檔實際看一次，先修最嚴重的問題再重畫，最多兩輪；修不完或環境無法看圖時，會在交付時直接告訴你。
+
+**限制**：lint 只認得 matplotlib（含 seaborn 等以它為底的套件），R、Excel、Power BI 的圖只能靠看圖自檢。lint 通過只代表沒有違反那些規則，不代表圖表類型選得對。
 
 ## Progressive Disclosure 設計
 

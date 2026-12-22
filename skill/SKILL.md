@@ -34,6 +34,7 @@ When asked to create a chart, follow this order:
 6. **ONLY IF the user asks for it, or the data explicitly flags incompleteness / contains missing values** (reporting delay, provisional figures, `NaN` gaps) → apply data completeness modifier → §4.8. This is **opt-in**: do NOT apply by default, do NOT ask about it unprompted, and never guess the number of incomplete days
 7. **If multiple panels are needed** (compare same metric across 4+ categorical dimensions like 22 cities, age groups, 5+ years) → apply small multiples layout modifier → §4.7
 8. **Verify accessibility** (contrast, color blindness, direct labels) → §6
+9. **Before delivering, check the result itself, not just the code**: run the chart lint (§9.1), then open the rendered image and look at it (§9.2)
 
 ## 1. Color System
 
@@ -605,6 +606,55 @@ or Altair (`alt.Scale(range=CATEGORICAL)`). See `resources/streamlit/README.md`.
 7. Add direct labels where possible (axis, data points, line ends)
 8. Verify contrast against white background ≥ 3:1 (non-text) or ≥ 4.5:1 (text)
 9. Add a meaningful title and a source attribution at the bottom
+10. Run the chart lint on the figure and fix what it reports → §9.1 (matplotlib only)
+11. Open the rendered image, look at it, and fix what you see → §9.2 (every tool)
+
+Steps 1–9 are about writing the chart. Steps 10–11 are about checking the chart that actually came out — following the rules while writing does not guarantee the output is right.
+
+### 9.1 Chart Lint (matplotlib)
+
+`scripts/chart_lint.py` inspects the real matplotlib figure and reports the rules that can be measured (zero baseline for bars, colors and colormaps outside the palette, accent overuse, more than 6 categories, top/right spines, pie limits, dates passed as text, missing title or source, text that is too small, …). It reports facts; it does not judge taste. It only reads the figure — it never changes or blocks the chart. `<skill>` is this skill's directory.
+
+Run it on the script that saves the chart — no code change needed, every `savefig` is checked:
+
+```bash
+python3 <skill>/scripts/chart_lint.py my_chart.py
+```
+
+Or inside your own code: `from chart_lint import lint, format_report; print(format_report(lint(fig)))`. The full rule list: `python3 <skill>/scripts/chart_lint.py --rules`.
+
+Each figure gets one block of output. Act on its first word:
+
+| Output starts with | Meaning | What to do |
+|---|---|---|
+| `pass:` | Nothing found | Go on to §9.2 |
+| `warn:` | Only `需判斷` items — things that depend on what the data means (e.g. whether a red bar really is an alert, whether categories have a natural order) | **You decide — do not ask the user.** For each item: fix it, or keep it for a reason. Then report what you kept (see below) |
+| `fail:` | At least one `必修` item — an explicit rule is broken (each item names the rule and the section) | Fix the chart and re-run until no `必修` item is left |
+| `failed:` | The script itself did not run | Fix the script; nothing was checked |
+
+Rules:
+
+- **`需判斷` items are yours to judge, and the user gets to see the judgement.** Do not stop to ask the user about them one by one. Decide each from what you know about the data, and when you deliver the chart, tell the user in one or two sentences which `需判斷` items you kept and why (e.g. "the bars are in age order rather than sorted by value, because age groups have a natural order"). If you fixed them all, say nothing about them. Never keep one silently — the user must be able to overrule you.
+- **Fix the chart, not the lint.** Do not edit `chart_lint.py`, loosen its constants, or work around a finding (e.g. hiding an element just to silence a rule).
+- If the user explicitly wants something that a `必修` item forbids, do what they ask and tell them which rule the chart departs from. Do not present such a chart as conforming.
+- **`pass:` does not mean the chart is good.** The lint cannot see overlapping labels, a legend on top of the data, or missing glyphs. §9.2 is still required.
+- No matplotlib figure (R, Chart.js, Excel, Power BI, a chart someone else made) or the lint cannot run → skip §9.1, say so if it matters, and do §9.2.
+
+### 9.2 Look at the Rendered Chart
+
+Open the image file you are about to deliver (the PNG/SVG/screenshot — not the code) and actually look at it. This applies to every tool. Check, in this order:
+
+1. **Nothing is broken**: no text cut off at the edge, no overlapping tick labels / data labels / annotations, no empty boxes where Chinese characters should be (font fallback failed — see `apply_style()`), no legend or note sitting on top of the data
+2. **It can be read**: ticks are not too dense, dates are legible, the smallest text is still readable at the size the chart will be shown
+3. **The focus is the most prominent thing**: the series the title talks about stands out; reference series recede
+4. **The title's claim is visible in the chart**: someone who reads only the title and glances at the chart would agree with it
+5. **It matches the pattern you chose** (§2) and looks like the corresponding example in `assets/examples/`
+
+Then:
+
+- Fix the worst problems first (at most three per round), re-render, and look again. **At most two rounds** — this check must not turn into endless polishing or delay the delivery.
+- If something is still not right after two rounds, deliver the chart and tell the user plainly what remains.
+- **If you cannot view images in this environment, say so when you deliver** ("I could not look at the rendered chart"). Never report a chart as checked when you have not looked at it.
 
 ## Reference Files
 
@@ -630,6 +680,7 @@ Each reference includes: when to use / when NOT to use; specific styling rules; 
 
 Resource files in the skill:
 - `scripts/update_skill.py` — version check and consent-gated update (see "Version Check")
+- `scripts/chart_lint.py` — chart lint: checks a matplotlib figure against the measurable rules, two levels `必修` / `需判斷` (see §9.1)
 - `scripts/epidemic_palette.py` — importable color module + `apply_style()` for matplotlib; helpers `trailing_ma()`, `split_incomplete()`, `mark_incomplete()`
 - `scripts/epidemic_palette.R` — R/ggplot2 mirror: `scale_fill_epi()`, `theme_epi()`, `trailing_ma()` (same HEX values as the Python module)
 - `scripts/generate_examples.py` — runnable script that produces all reference example PNGs

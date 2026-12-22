@@ -4,6 +4,7 @@ name: CI
 # - build_tokens.py --check:色票交付檔必須與 tokens/palette.json 生成結果一致
 # - test_palette.py:93 個 palette + 跨檔案一致性自動化測試
 # - test_update_skill.py:版本檢查與同意後更新(不連網)
+# - test_chart_lint.py:圖表 lint(標準範例不得有必修、錯誤示範必須被抓到)
 # - check_drift.py:22 個跨文件概念覆蓋 + 過時用詞檢查 + 文件數字比對
 
 on:
@@ -49,6 +50,10 @@ jobs:
       - name: Run test_update_skill.py (version check + consent-gated update)
         # 以本機 git repo 充當遠端,不連網;僅用標準函式庫
         run: python3 skill/tests/test_update_skill.py
+
+      - name: Run test_chart_lint.py (chart lint)
+        # 標準範例不得出現「必修」;錯誤示範必須被抓到。只畫圖不存檔
+        run: python3 skill/tests/test_chart_lint.py
 
       - name: Run check_drift.py (cross-file consistency)
         run: python3 dev-tools/check_drift.py
