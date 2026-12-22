@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-22
+
+繼 v1.3.0 後的 MINOR 版本。重點:**真實資料範例(疾管署開放資料)、lint 新增刻度標籤重疊檢查、不知道資料來源時改為交付時詢問**。圖表規範與色值皆無變動。無 BREAKING change。
+
+### 對使用者的說明
+
+> - **AI agent 使用者**:
+>   - agent 不知道資料來源時,圖上先不標來源,交付時問你來源名稱與資料期間再補上;一開始就告訴它來源的話,它會直接照寫
+>   - 座標軸刻度標籤擠在一起的圖,現在會被 lint 判為必修、交付前修掉
+> - **Python `import` 用戶**:既有程式碼不需修改。`chart_lint.py` 多了一條必修規則 `tick-labels-overlap`,**原本通過的圖若刻度標籤太擠,現在會回報 `fail`**(結束代碼 1);另多一條需判斷規則 `source-is-filename`
+> - **想看真實資料怎麼畫**:`python scripts/opendata_examples.py`(需網路,直接讀疾管署開放資料,不存檔)
+> - 已安裝 v1.2.1 以上者,agent 會在下一次版本檢查時告知有新版並詢問是否更新
+
 ### Added · 新增(真實資料範例)
 
 - **用疾管署開放資料畫的 7 張真實資料範例** ── 新增 `skill/scripts/opendata_examples.py` 與 `skill/assets/examples/opendata/`(7 張 PNG + `README.md`)
@@ -462,6 +475,7 @@
 
 ---
 
+[1.4.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.4.0
 [1.3.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.3.0
 [1.2.1]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.2.1
 [1.2.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.2.0
