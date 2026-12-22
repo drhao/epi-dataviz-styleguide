@@ -6,6 +6,16 @@
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+
+繼 v1.2.0 後的 PATCH 版本。重點:**AI agent 版本檢查與使用者同意後的協助更新 + R 函式色值改為引用生成常數**。規範內容、色值、圖表輸出皆無變動。無 BREAKING change。
+
+### 對已安裝 v1.2.0 以前版本者的說明
+
+> 版本檢查從本版才開始存在,**舊版不會自動得知有新版**。請手動更新一次(以本版 `skill/` 資料夾的內容,取代已安裝的 `epidemic-dataviz` 資料夾);之後有新版時,agent 會在完成工作後告知並詢問是否更新。
+>
+> Python / R `import` 用戶:既有程式碼不需修改。
+
 ### Added · 新增(版本檢查與更新)
 
 - **AI agent 版本檢查,以及使用者同意後的協助更新** ── 新增 `skill/scripts/update_skill.py`(僅用標準函式庫與 git)、`skill/SKILL.md` 的 `metadata.version` 與「Version Check」段落
@@ -16,8 +26,6 @@
   - 新增 `skill/tests/test_update_skill.py`(以本機 git repo 充當遠端,不連網),納入 CI
   - `dev-tools/check_drift.py` 新增「版本號同步檢查」:以 CHANGELOG 最新版本為準,驗證 `SKILL.md` 的 `metadata.version`、README badge、`SKILL-README.md`、`guideline.md`、`AGENTS.md` 一致
   - `skill/SKILL-README.md` 新增給人看的說明(檢查與更新各做什麼、備份位置、如何還原與關閉)
-
----
 
 ### Changed · 變更
 
@@ -396,6 +404,7 @@
 
 ---
 
+[1.2.1]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.2.1
 [1.2.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.2.0
 [1.1.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.1.0
 [1.0.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.0.0
