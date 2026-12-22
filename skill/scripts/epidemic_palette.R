@@ -145,7 +145,7 @@ EPI_DIVERGING <- c(
 #' @param n 類別數量（最多 6）
 epi_pal <- function(n = 6) {
   if (n > length(EPI_CATEGORICAL)) {
-    warning("類別超過 6 色，建議合併為「其他」（中性灰 #CACFC9）")
+    warning("類別超過 6 色，建議合併為「其他」（中性灰 ", EPI_NEUTRAL[["300"]], "）")
   }
   EPI_CATEGORICAL[seq_len(min(n, length(EPI_CATEGORICAL)))]
 }
@@ -205,23 +205,26 @@ scale_colour_epi_diverging <- function(...) {
 #' @param base_size   基礎字級（預設 11）
 #' @param base_family 內文字型（預設 Noto Sans TC）
 #' @param title_family 標題字型（預設 Noto Serif TC）
+#'
+#' 色值一律引用上方 GENERATED 區塊的 EPI_* 常數，不在函式內寫 HEX 字面值，
+#' 這樣改 tokens/palette.json 後主題會跟著變（dev-tools/check_drift.py 會檢查函式內沒有 HEX 字面值）。
 theme_epi <- function(base_size = 11,
                       base_family = "Noto Sans TC",
                       title_family = "Noto Serif TC") {
   ggplot2::theme_minimal(base_family = base_family, base_size = base_size) +
     ggplot2::theme(
-      panel.grid.major.y  = ggplot2::element_line(color = "#E4E7E4", linewidth = 0.4),
+      panel.grid.major.y  = ggplot2::element_line(color = EPI_NEUTRAL[["200"]], linewidth = 0.4),
       panel.grid.major.x  = ggplot2::element_blank(),
       panel.grid.minor    = ggplot2::element_blank(),
-      axis.line.x         = ggplot2::element_line(color = "#CACFC9", linewidth = 0.4),
+      axis.line.x         = ggplot2::element_line(color = EPI_NEUTRAL[["300"]], linewidth = 0.4),
       axis.ticks          = ggplot2::element_blank(),
-      axis.title          = ggplot2::element_text(color = "#444C43", size = base_size),
-      axis.text           = ggplot2::element_text(color = "#5D675B", size = base_size - 1),
+      axis.title          = ggplot2::element_text(color = EPI_NEUTRAL[["700"]], size = base_size),
+      axis.text           = ggplot2::element_text(color = EPI_NEUTRAL[["600"]], size = base_size - 1),
       plot.title          = ggplot2::element_text(family = title_family, face = "bold",
-                                                  size = base_size + 5, color = "#374C34"),
+                                                  size = base_size + 5, color = EPI_PRIMARY_DARKER),
       plot.title.position = "plot",
-      plot.subtitle       = ggplot2::element_text(color = "#5D675B", size = base_size),
-      plot.caption        = ggplot2::element_text(color = "#7A8778", size = base_size - 2,
+      plot.subtitle       = ggplot2::element_text(color = EPI_NEUTRAL[["600"]], size = base_size),
+      plot.caption        = ggplot2::element_text(color = EPI_NEUTRAL[["500"]], size = base_size - 2,
                                                   hjust = 0),
       plot.caption.position = "plot",
       legend.position     = "top",

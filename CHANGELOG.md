@@ -19,6 +19,12 @@
 
 ---
 
+### Changed · 變更
+
+- **`epidemic_palette.R` 函式內的色值改為引用生成常數** ── `theme_epi()` 的 7 處中性色 / 標題色與 `epi_pal()` 警告訊息原本直接寫 HEX,現改為 `EPI_NEUTRAL[["…"]]`、`EPI_PRIMARY_DARKER`,隨 `tokens/palette.json` 變動。色值不變(逐一對應 Neutral 200 / 300 / 500 / 600 / 700 與主色 800)
+  - `dev-tools/check_drift.py` 新增檢查:`epidemic_palette.py` / `.R` 的 GENERATED 區塊外不得有帶引號的 HEX 字面值
+  - 尚未在 R 環境實際執行
+
 ## [1.2.0] - 2026-12-22
 
 繼 v1.1.0 後的 MINOR 版本。重點:**第 3 個規範 modifier(M3 資料完整性:通報延遲與缺值)+ 6 個類別色完整 10 級色階 + 色票改由單一 token 檔生成 + 一致性清理**。無 BREAKING change。
@@ -380,7 +386,7 @@
 - [ ] **色覺障礙距離改用 CIELAB ΔE** ── 現行為 sRGB 歐氏距離的簡化近似
 - [ ] **`LINE_COLORS` 補 Bronze / Plum 折線版**
 - [ ] **R 版函式實測** ── `split_incomplete()`、`mark_incomplete()`、`trailing_ma()` 缺值行為尚未在 R 環境實際執行
-- [ ] **未納入 token 生成的色值** ── `SKILL.md`、`docs/`、R 函式內直接寫的色值、Office 樣板仍需人工同步
+- [ ] **未納入 token 生成的色值** ── `SKILL.md`、`docs/`、Office 樣板仍需人工同步
 - [ ] **`guideline.pdf` 頁數納入 drift 檢查** ── 文件中的頁數目前不受自動驗證
 - [ ] Tableau 主題檔
 - [ ] Looker Studio 色票
