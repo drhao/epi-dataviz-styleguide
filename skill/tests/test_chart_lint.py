@@ -433,6 +433,26 @@ def test_source():
     assert "no-source" not in _rules(_lint(fig))
 
 
+def _with_source(text):
+    fig, ax = _fig()
+    ax.bar(["甲", "乙"], [3, 5], color=ep.PRIMARY)
+    fig.text(0.01, 0.01, text, fontsize=8)
+    return _rules(_lint(fig))
+
+
+def test_file_name_is_not_a_source():
+    for text in ("資料來源:04-city-rates.csv", "資料來源：data/cases_2026.xlsx",
+                 "Source: weekly.CSV", "出處:export.json(內部)"):
+        rules = _with_source(text)
+        assert "source-is-filename" in rules and "no-source" not in rules, text
+    for text in ("資料來源:傳染病通報系統(虛構),2026/5/1–5/28",
+                 "Source: National Notifiable Disease Surveillance System, v2.1",
+                 "資料來源:衛生局 115.5.28 新聞稿"):
+        assert not {"source-is-filename", "no-source"} & _with_source(text), text
+    # 沒有「來源」字樣的文字裡出現檔名,不算資料來源
+    assert "source-is-filename" not in _with_source("詳見 appendix.csv")
+
+
 def test_small_text():
     fig, ax = _fig()
     ax.bar(["甲", "乙"], [3, 5], color=ep.PRIMARY)

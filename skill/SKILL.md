@@ -605,7 +605,7 @@ or Altair (`alt.Scale(range=CATEGORICAL)`). See `resources/streamlit/README.md`.
 6. For lines, use the dark variants from §4.2
 7. Add direct labels where possible (axis, data points, line ends)
 8. Verify contrast against white background ≥ 3:1 (non-text) or ≥ 4.5:1 (text)
-9. Add a meaningful title and a source attribution at the bottom
+9. Add a meaningful title and a source attribution at the bottom. **Write only a source you actually know** — one the user told you, or one stated in the data or its documentation. A file name (`cases.csv`) is not a source. If you do not know it, leave the source line off and ask the user for it when you deliver (§9.1)
 10. Run the chart lint on the figure and fix what it reports → §9.1 (matplotlib only)
 11. Open the rendered image, look at it, and fix what you see → §9.2 (every tool)
 
@@ -635,6 +635,7 @@ Each figure gets one block of output. Act on its first word:
 Rules:
 
 - **`需判斷` items are yours to judge, and the user gets to see the judgement.** Do not stop to ask the user about them one by one. Decide each from what you know about the data, and when you deliver the chart, tell the user in one or two sentences which `需判斷` items you kept and why (e.g. "the bars are in age order rather than sorted by value, because age groups have a natural order"). If you fixed them all, say nothing about them. Never keep one silently — the user must be able to overrule you.
+- **A data source you do not know is the one thing you ask about — at delivery.** Do not put the file name there and do not make a source up. Leave the source line off, let the `no-source` item stand, and when you deliver the chart ask the user what the source is (its name, and the period the data covers if it is time-bound) so you can add it. This is one question at the end, not a stop in the middle of the task. `source-is-filename` means the chart carries exactly such a placeholder: remove it and ask.
 - **Fix the chart, not the lint.** Do not edit `chart_lint.py`, loosen its constants, or work around a finding (e.g. hiding an element just to silence a rule).
 - If the user explicitly wants something that a `必修` item forbids, do what they ask and tell them which rule the chart departs from. Do not present such a chart as conforming.
 - **`pass:` does not mean the chart is good.** The lint cannot see overlapping labels, a legend on top of the data, or missing glyphs. §9.2 is still required.
