@@ -27,8 +27,9 @@ When asked to create a chart, follow this order:
 3. **Apply colors in the prescribed priority order** (green → blue → yellow → neutral) → §1
 4. **Apply proportions and styling** specific to that chart type → §4
 5. **If data carries estimates with intervals** (predictions, sampling CIs, asymmetric ratios) → apply uncertainty modifier → §4.6
-6. **If multiple panels are needed** (compare same metric across 4+ categorical dimensions like 22 cities, age groups, 5+ years) → apply small multiples layout modifier → §4.7
-7. **Verify accessibility** (contrast, color blindness, direct labels) → §6
+6. **ONLY IF the user asks for it, or the data explicitly flags incompleteness / contains missing values** (reporting delay, provisional figures, `NaN` gaps) → apply data completeness modifier → §4.8. This is **opt-in**: do NOT apply by default, do NOT ask about it unprompted, and never guess the number of incomplete days
+7. **If multiple panels are needed** (compare same metric across 4+ categorical dimensions like 22 cities, age groups, 5+ years) → apply small multiples layout modifier → §4.7
+8. **Verify accessibility** (contrast, color blindness, direct labels) → §6
 
 ## 1. Color System
 
@@ -356,6 +357,40 @@ Core rules:
 
 Full rules (12 total), code examples, and the don't/do table: `references/M2-small-multiples.md`.
 
+### 4.8 Data Completeness Modifier (RFC 2026-12-01)
+
+Surveillance data is routinely **incomplete at the tail** (recent days/weeks are under-reported due to reporting delay and get revised upward later) and sometimes has **gaps** (no reporting, system outage). Drawn naively, the tail looks like "the epidemic is turning down". Like M1/M2, this is a modifier on existing time-series charts, NOT a new pattern.
+
+**Opt-in — when to apply**: only when (a) the user asks or mentions reporting delay / incomplete / provisional data / missing values, or (b) the data itself says so (a `provisional` / `is_final` style flag, documentation stating a delay, or `NaN`/empty values in the series). Otherwise do not apply it and do not ask. After drawing you MAY add one sentence noting the tail can be marked if the user supplies the number of days. **The boundary (how many days/weeks are incomplete) always comes from the user or the data — it varies by disease and reporting channel; there is no default.**
+
+Incomplete tail:
+
+- **Bars**: incomplete segment uses the series' light step (`PRIMARY_LIGHT` `#B4C9B1` for the primary series; the 300 step of `CATEGORICAL_SCALES` for others). **Pattern E (monochrome) charts**: light already means "lower ordinal", so instead keep each layer's own color at reduced opacity (alpha 0.45). **Never use hatching.**
+- **Lines**: incomplete segment becomes dashed (`linestyle=(0, (4, 3))`), same color.
+- **Moving average**: prefer a dashed continuation (width 2.5 → 2) with its own legend entry saying it includes incomplete data; truncating at the boundary (with an end marker) is an acceptable alternative. Be consistent within one report.
+- **Boundary**: a thin vertical dashed line (`NEUTRAL.500`) plus text in the standard form 「近 N 日資料尚未完整」/「近 N 週資料尚未完整」 ("Last N days incomplete"). Never rely on color/line style alone, and never use vague wording such as 「初步資料」 or 「僅供參考」 that does not state the range.
+- **MUST NOT** draw trend conclusions (e.g. "cases are declining") from the incomplete segment in titles or captions; **MUST NOT** use accent red/orange to mark it.
+
+Gaps (missing values):
+
+- Lines **break** at the gap (end markers on both sides); never connect across it and **never substitute 0**. Use `NaN`/`None` in the data; leave bars empty.
+- Mark the gap with a very light neutral band (`NEUTRAL.100`) and a short reason (e.g. 「無資料(系統轉換)」).
+- `trailing_ma()` returns `NaN` for any window containing a missing value, so the MA line breaks on its own.
+
+```python
+from epidemic_palette import split_incomplete, mark_incomplete
+
+d_ok, d_inc = split_incomplete(dates, k)          # k from the user or the data
+v_ok, v_inc = split_incomplete(list(daily), k)
+ax.bar(d_ok, v_ok, color=PRIMARY, width=0.75, label="每日新增")
+ax.bar(d_inc, v_inc, color=PRIMARY_LIGHT, width=0.75, label="每日新增(尚未完整)")
+mark_incomplete(ax, d_inc[0] - timedelta(hours=12), n=k)   # boundary line + standard label
+```
+
+**M1 vs M3**: if there is a statistical interval to draw (forecast, nowcast, sampling CI) use M1; if the data simply has not arrived or does not exist, use M3. They can be combined.
+
+Full rules (14 total), code examples, tool notes and the don't/do table: `references/M3-data-completeness.md`.
+
 ## 5. Typography
 
 Sizes (for charts):
@@ -585,11 +620,12 @@ When working with a specific chart type, **read the corresponding reference file
 | **Monochrome usage** | `references/10-monochrome-usage.md` | **ordinal data (severity, age, doses, waves) — when categories have natural order** |
 | **Uncertainty modifier** | `references/M1-uncertainty-modifier.md` | **data carries estimates with intervals — predictions, sampling CIs, asymmetric ratios (RR/OR/HR)** |
 | **Small multiples modifier** | `references/M2-small-multiples.md` | **comparing same metric across multiple categorical dimensions (22 cities, age groups, 5+ years) — multi-panel layout** |
+| **Data completeness modifier** | `references/M3-data-completeness.md` | **ONLY when the user asks or the data flags it — incomplete recent data (reporting delay) or gaps in a time series. Opt-in; never applied by default** |
 
 Each reference includes: when to use / when NOT to use; specific styling rules; key per-chart pitfalls; concise Python code examples; and named PNG examples in `assets/examples/`.
 
 Resource files in the skill:
-- `scripts/epidemic_palette.py` — importable color module + `apply_style()` for matplotlib
+- `scripts/epidemic_palette.py` — importable color module + `apply_style()` for matplotlib; helpers `trailing_ma()`, `split_incomplete()`, `mark_incomplete()`
 - `scripts/epidemic_palette.R` — R/ggplot2 mirror: `scale_fill_epi()`, `theme_epi()`, `trailing_ma()` (same HEX values as the Python module)
 - `scripts/generate_examples.py` — runnable script that produces all reference example PNGs
 - `scripts/generate_sample_data.py` — produces the 12 sample CSV datasets

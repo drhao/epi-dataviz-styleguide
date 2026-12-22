@@ -193,4 +193,5 @@ for ax, (year, data) in zip(axes.flat, years_data.items()):
 
 - **`02-line-chart.md` 「同期比較」段**:處理 2-3 年同期比較(疊一張 + 灰色歷史範圍帶),與本 M2 並存。年份 ≥ 5-6 用 M2,< 4 年用 02-line 的 02c 風格
 - **`M1-uncertainty-modifier.md` 規則 1 邊界**:多條 CI 帶疊太亂(> 3 條序列)時 fallback 至 M2,每 panel 一條 + 該條 CI 帶
+- **`M3-data-completeness.md`**:每個 panel 可獨立套用 M3(界線可各不相同,如不同疾病並列);樣式意義在圖層級圖例說明一次
 - **Pattern A 焦點**:M2 規則 7 焦點機制本身就是 Pattern A 在多 panel 場景的延伸

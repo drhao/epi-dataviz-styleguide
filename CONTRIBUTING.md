@@ -37,7 +37,7 @@
 **兩段必須完整填寫,缺一不可進 Pilot:**
 
 1. **Affected existing rules** ── 對既有 patterns / references / SKILL.md decision tree 的影響盤點
-2. **Regression check** ── 對既有 26 張範例 PNG 標記 `keep / adjust / waive / break`。若 `break` 數量 > 1,**警訊** ── 回 Stage 0 重新檢討方向
+2. **Regression check** ── 對既有 29 張範例 PNG 標記 `keep / adjust / waive / break`。若 `break` 數量 > 1,**警訊** ── 回 Stage 0 重新檢討方向
 
 #### Stage 2 ── Pilot(試行)
 
@@ -316,7 +316,7 @@ repo 已配置 `docs/index.html` 作為 GitHub Pages 入口頁。Pages 從 `main
 **必跑:**
 
 - [ ] `python3 skill/tests/test_palette.py` 全部通過(目前 93 個測試)
-- [ ] `python3 dev-tools/check_drift.py` 21/21 概念覆蓋 + 0 過時用詞 + 生成檔同步 + 文件數字相符
+- [ ] `python3 dev-tools/check_drift.py` 22/22 概念覆蓋 + 0 過時用詞 + 生成檔同步 + 文件數字相符
 - [ ] `grep -rn "TODO\|FIXME\|XXX" .` 沒有殘留未完成標記
 - [ ] 文字內容仍符合「4 項核心原則」
 

@@ -32,7 +32,7 @@ epidemic-dataviz/
 │   └── README.md
 │
 ├── assets/
-│   ├── examples/                     ← 26 張標準範例 PNG（22 張圖表 + 4 張 M1/M2）
+│   ├── examples/                     ← 29 張標準範例 PNG（22 張圖表 + 7 張 M1/M2/M3）
 │   │   └── quickstart/               ← 4 張從 sample-data 產生的示範
 │   └── sample-data/                  ← 12 個範例 CSV + 資料字典
 │       ├── 01-daily-cases.csv
@@ -108,7 +108,7 @@ python generate_examples.py
 （以下在完整 repo 的 `docs/` 下，不在 skill 資料夾內）
 
 - `docs/guideline.html` — 完整互動式網頁版（人類閱讀）
-- `docs/guideline.pdf` — 列印版（22 頁 A4）
+- `docs/guideline.pdf` — 列印版（27 頁 A4）
 - `docs/guideline.md` — Markdown 全文版（GitHub / Notion）
 
 當組織需要更新指引時，建議**先修改 SKILL.md 與 references/**（agent 用），再同步至 HTML / PDF 版本。

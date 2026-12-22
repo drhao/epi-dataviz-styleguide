@@ -6,13 +6,24 @@
 
 ## [Unreleased]
 
-### Added · 新增(規範 Pilot)
+### Added · 新增(規範)
 
-- **資料完整性 modifier(M3)進入 Pilot** ── [RFC 2026-12-01](docs/rfcs/2026-12-01-data-completeness.md)。處理尾端通報延遲未完整與序列中間缺值;**opt-in**(由使用者要求或資料明確提示觸發,不設預設天數)
-  - 新規範草案 `skill/references/M3-data-completeness.md`(`status: draft`,14 條規則)。**SKILL.md decision tree 依 Pilot 流程暫不更新**
+- **資料完整性 modifier(M3)** ── [RFC 2026-12-01](docs/rfcs/2026-12-01-data-completeness.md),**2026-12-22 採納為 Active**
+  - 新規範 `skill/references/M3-data-completeness.md`(14 條規則 + 程式碼範例 + Don't/Do 表)。處理兩種情況:尾端因通報延遲尚未完整、序列中間缺值
+  - 定位為 **modifier**,套在既有時序圖上;與 M1(不確定性)、M2(small multiples)並列。分工:有統計區間 → M1;無區間、資料未到齊 → M3
+  - **opt-in**:預設不套用、不詢問;由使用者要求或資料明確提示觸發;界線天數依疾病而異,不設預設值
+  - 規則重點:
+    - **直條**用同色系淺階;**Pattern E 圖表**各層維持原色、降低不透明度(alpha 0.45);**不使用斜紋**(v4 撤回)
+    - **移動平均線**優先虛線延伸,截斷為可接受替代
+    - **界線標註**:垂直細線 + 標準句型「近 N 日資料尚未完整」/ "Last N days incomplete"
+    - **缺值**:折線斷開、不以 0 代替、背景帶標註原因
   - `epidemic_palette.py` / `.R` 新增 `split_incomplete()`、`mark_incomplete()`
-  - 3 張 Pilot 範例與 3 張候選對照圖置於 `skill/assets/examples/_drafts/`
-  - 新增 `TestDataCompleteness` 9 個測試(84 → 93)
+  - `SKILL.md` Quick Decision Tree 新增 step 6(opt-in 分支,原 step 6 / 7 順延)、§4.8 新章節、Reference Files 表新增 M3
+  - 既有 references 補 cross-link:`01-bar-chart.md`、`02-line-chart.md`、`03-area-chart.md`、`04-stacked-chart.md`、`09-choropleth-map.md`、`10-monochrome-usage.md`、`M1-uncertainty-modifier.md`(原「缺值標示,待另開 RFC」改指向 M3)、`M2-small-multiples.md`
+  - 新增 3 張範例 PNG(透過 `generate_examples.py`):`m3a-completeness-daily-incomplete.png`、`m3b-completeness-missing-values.png`、`m3c-completeness-mono-alpha.png`(標準範例 26 → 29 張)
+  - `docs/guideline.{md,html}` 各加章節(§9.7 / M3),`guideline.pdf` 重建
+  - 新增 `TestDataCompleteness` 9 個測試(84 → 93);`dev-tools/check_drift.py` 新增「資料完整性 modifier(M3)」CHECK(21 → 22)
+  - RFC 歷程:Draft v1 → v2(直條 / 移動平均定稿)→ v3(觸發條件等 4 題結案)→ Pilot → v4(撤回斜紋)→ Active,同日完成
 
 ### Changed · 變更(移動平均缺值行為)
 

@@ -188,7 +188,7 @@ python dev-tools/check_drift.py
 ✓ Pattern E / 模式 E（單色色階）
 ✓ MONOCHROME 字典
 ...
-通過 21/21
+通過 22/22
 
 ✓ 沒有過時用詞殘留
 

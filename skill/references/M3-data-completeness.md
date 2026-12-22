@@ -1,14 +1,13 @@
 ---
-status: draft
+status: active
 rfc: 2026-12-01-data-completeness
 since: 2026-12-22
+promoted: 2026-12-22
 ---
 
 # M3 · 資料完整性 Modifier
 
 > 對應 RFC:[2026-12-01](../../docs/rfcs/2026-12-01-data-completeness.md)
->
-> **本規範為 Pilot 試行中(`status: draft`)**。SKILL.md 的 decision tree 尚未納入,AI agent 不應主動套用;僅在使用者明確要求時依本文件執行。
 >
 > **本規範為 modifier**,套在既有時序圖(直條 / 折線 / 區域 / 堆疊)上,**不創新獨立 pattern**。處理「圖上的數字不等於真實數字,且原因不是統計抽樣誤差」的兩種情況:尾端因通報延遲尚未完整、序列中間有缺值。
 
@@ -159,11 +158,18 @@ mark_incomplete(ax, n - k - 0.5, n=k, unit="週")
 | 有預測區間卻用 M3 的淺色帶過 | 有區間 → M1 |
 | 沒有任何提示就對所有時序圖加標示 | M3 為 opt-in |
 
-## 範例圖(Pilot 階段,位於 `assets/examples/_drafts/`)
+## 範例圖(`assets/examples/`)
 
 - `m3a-completeness-daily-incomplete.png` ── 每日直條 + 移動平均,尾端未完整
 - `m3b-completeness-missing-values.png` ── 每週折線 + 移動平均,中間缺值
 - `m3c-completeness-mono-alpha.png` ── Pattern E 單色堆疊,各層原色降低不透明度
-- `m3-completeness-{A,B,C}-*.png` ── RFC 定稿前的候選對照圖
 
-生成腳本:`assets/examples/_drafts/generate_m3_drafts.py`。
+由 `scripts/generate_examples.py` 的 `data_completeness_examples()` 生成。RFC 定稿前的候選對照圖保留在 `assets/examples/_drafts/m3-completeness-{A,B,C}-*.png` 作為決策紀錄。
+
+## 與其他 references 的關係
+
+- **`01-bar-chart.md` / `02-line-chart.md` / `03-area-chart.md` / `04-stacked-chart.md`**:時序圖尾端未完整或中間缺值時套用本規範
+- **`10-monochrome-usage.md`**:Pattern E 圖表套 M3 時,各層維持原色、降低不透明度(規則 2)
+- **`09-choropleth-map.md`**:既有「灰色 = 無資料」規則不變,與本規範的缺值語彙一致
+- **`M1-uncertainty-modifier.md`**:有統計區間 → M1;無區間、資料未到齊 → M3
+- **`M2-small-multiples.md`**:每 panel 可獨立套用 M3

@@ -173,3 +173,7 @@ im = ax.imshow(diff_data, cmap=diverging_cmap,
 | 全部標數值（過於擁擠） | 視格子數量決定 |
 | Y 軸隨機排序 | 依平均值或自然順序 |
 | 發散色階非對稱 | 強制 `vmin=-max, vmax=+max` |
+
+## 與 M3 資料完整性 modifier
+
+本檔的「灰色 = 無資料」規則與 `M3-data-completeness.md` 的缺值語彙一致(不以 0 或最低色階代替無資料)。M3 主要處理時序圖,面量圖沿用本檔既有規則即可。

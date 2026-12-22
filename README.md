@@ -44,7 +44,7 @@
 | Excel 使用者                   | [`resources/palette.csv`](./resources/palette.csv) |
 | Power BI 開發者               | [`resources/powerbi-theme.json`](./resources/powerbi-theme.json) |
 | 用 Claude Code / Codex 開發  | [`skill/`](./skill/) 整個資料夾 |
-| 想看某個圖表類型的詳細規範    | [`skill/references/`](./skill/references/)（9 種圖表 + 單色規範 + M1／M2） |
+| 想看某個圖表類型的詳細規範    | [`skill/references/`](./skill/references/)（9 種圖表 + 單色規範 + M1／M2／M3） |
 | 想要範例疫情資料測試         | [`skill/assets/sample-data/`](./skill/assets/sample-data/) |
 
 ## Repo 結構
@@ -72,7 +72,7 @@ epi-dataviz-styleguide/
 ├── skill/                 ← AI agent skill 套件
 │   ├── SKILL.md
 │   ├── SKILL-README.md
-│   ├── references/        ← 9 種圖表 + 單色規範 + M1/M2 modifier
+│   ├── references/        ← 9 種圖表 + 單色規範 + M1/M2/M3 modifier
 │   ├── scripts/           ← Python / R 色票模組 + 範例腳本
 │   ├── tests/             ← 93 個自動化測試
 │   └── assets/
@@ -103,7 +103,7 @@ epi-dataviz-styleguide/
 
 **最快的方式**：直接訪問 GitHub Pages 站台 → https://drhao.github.io/epi-dataviz-styleguide/
 
-或在本地：點開 [`docs/guideline.html`](./docs/guideline.html)（含互動範例圖表），或 [`docs/guideline.pdf`](./docs/guideline.pdf)（22 頁列印版）。
+或在本地：點開 [`docs/guideline.html`](./docs/guideline.html)（含互動範例圖表），或 [`docs/guideline.pdf`](./docs/guideline.pdf)（27 頁列印版）。
 
 ### 我要做會議簡報 / 培訓
 
@@ -196,7 +196,7 @@ ggplot(df, aes(x, y, fill = grp)) +
 ```bash
 cd skill/scripts
 
-# 重新生成 26 張範例 PNG
+# 重新生成 29 張範例 PNG
 python3 generate_examples.py
 
 # 重新生成 12 個範例 CSV

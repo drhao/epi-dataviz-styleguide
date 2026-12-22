@@ -154,3 +154,7 @@ ax.barh(rows, partial, left=full, color=CATEGORICAL[1], height=0.6)
 | 圖例順序與堆疊順序相反 | 圖例由上至下對應堆疊由上至下 |
 | 想比較個別值卻用堆疊 | 改用分組長條 |
 | 分組數 × 組數過多（混亂） | ≤ 4 × ≤ 7，超過用小倍數圖 |
+
+## 與 M3 資料完整性 modifier
+
+堆疊時序圖**尾端資料尚未完整**時,套用 `M3-data-completeness.md`(opt-in)。堆疊的**各層必須同步切換**為未完整樣式,並加界線標註:類別配色用各色的淺階(`CATEGORICAL_SCALES` 的 300 級);單色色階(Pattern E)則各層維持原色、降低不透明度。
