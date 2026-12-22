@@ -46,3 +46,6 @@ desktop.ini
 # === 大型本地檔案（不誤上傳）===
 *.zip
 *.tar.gz
+
+# === skill 版本檢查的本機紀錄(SKILL.md「Version Check」)===
+.last-update-check

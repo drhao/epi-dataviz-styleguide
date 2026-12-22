@@ -2,6 +2,8 @@
 
 本目錄包含色票模組的自動化測試。每次修改 `scripts/epidemic_palette.py` 或相關色票檔（CSV、JSON）後，請執行測試以確保未破壞指引核心承諾。
 
+> 另有 `test_update_skill.py`:`scripts/update_skill.py`(版本檢查與同意後更新)的測試。以本機 git repo 充當遠端,不連網,只需標準函式庫與 git。執行:`python test_update_skill.py`。以下說明的是色票測試 `test_palette.py`。
+
 ## 測試涵蓋範圍
 
 93 個測試案例，分為 11 個測試類別：

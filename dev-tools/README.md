@@ -200,6 +200,8 @@ python dev-tools/check_drift.py
 ✓ 所有檢查通過
 ```
 
+**版本號同步：**以 `CHANGELOG.md` 最上面的 `## [X.Y.Z]` 為準,檢查 `skill/SKILL.md` 的 `metadata.version`、README badge、`SKILL-README.md`、`guideline.md`、`AGENTS.md` 是否一致。`metadata.version` 是 agent 版本檢查的比較基準,發版時不可漏改。
+
 **新增檢查項目：**直接編輯 `check_drift.py` 的 `CHECKS` 列表。每個 `Check` 物件包含：
 
 - `name` — 顯示名稱
