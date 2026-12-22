@@ -64,7 +64,7 @@
 
 **進階方向**:
 - 自製簡報需要範例圖?[`skill/assets/examples/`](https://github.com/drhao/epi-dataviz-styleguide/tree/main/skill/assets/examples) 內 23 張 PNG 可直接拉進去
-- 跨機關推廣?引用 Pages URL 或下載 [完整 PDF](guideline.pdf)(27 頁列印版)
+- 跨機關推廣?引用 Pages URL 或下載 [完整 PDF](guideline.pdf)(28 頁列印版)
 
 ---
 
@@ -89,7 +89,7 @@
 ## 共通資源
 
 - 🌐 [線上指引(GitHub Pages)](index.html)
-- 📖 [完整指引 PDF](guideline.pdf)(27 頁列印版)
+- 📖 [完整指引 PDF](guideline.pdf)(28 頁列印版)
 - 📊 [Do/Don't 對照範例庫](dont-vs-do.html)
 - 💾 [GitHub repo](https://github.com/drhao/epi-dataviz-styleguide)
 - 📧 聯絡:Dr. Hao(dr.hao.tw@gmail.com)

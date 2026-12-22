@@ -4,7 +4,18 @@
 
 ---
 
-## [Unreleased]
+## [1.2.0] - 2026-12-22
+
+繼 v1.1.0 後的 MINOR 版本。重點:**第 3 個規範 modifier(M3 資料完整性:通報延遲與缺值)+ 6 個類別色完整 10 級色階 + 色票改由單一 token 檔生成 + 一致性清理**。無 BREAKING change。
+
+### 對 Python / R `import` 用戶的說明
+
+> 既有程式碼不需修改。兩項行為補完,皆向下相容:
+>
+> - `trailing_ma()` 新增 `decimals` 參數(預設 `0`,維持回傳整數)。發生率、陽性率等小數資料請傳 `decimals=1` / `2` 或 `None`
+> - `trailing_ma()` 的窗口內含 `None` / `NaN` 時,該期回傳 `NaN`(原本 `None` 會拋錯)。無缺值的輸入結果不變
+>
+> 新增函式:`split_incomplete()`、`mark_incomplete()`(M3 輔助)。
 
 ### Added · 新增(規範)
 
@@ -344,6 +355,18 @@
 
 ## [planned] - 未來方向
 
+- [ ] **閾值 / 基準線規範** ── 流行閾值、警戒值的線條樣式與標註(目前只規定紅色用法,未規定線本身);規則小,可直接補進既有 reference
+- [ ] **流行病學週軸** ── 週別資料的 X 軸標示與輔助函式(現有日期輔助只有日 / 週一 / 月)
+- [ ] **雙軸圖規範** ── 明文規定原則上不用雙 Y 軸,改用 small multiples 或標準化
+- [ ] **對數軸規範** ── 何時可用、如何標示(目前只在信賴區間脈絡提到 log-space)
+- [ ] **Epi curve(依發病日)** ── 群聚調查用流行曲線,可作為直條圖 reference 的延伸
+- [ ] **深色模式** ── 儀表板用;需重驗整套對比度
+- [ ] **類別色第 2 / 4 色的色覺障礙可分性** ── Slate Blue 與 Teal 在紅 / 綠色盲下接近;2026-12 決定維持現狀(以第二視覺通道補救),日後若有實際問題再重新測試
+- [ ] **色覺障礙距離改用 CIELAB ΔE** ── 現行為 sRGB 歐氏距離的簡化近似
+- [ ] **`LINE_COLORS` 補 Bronze / Plum 折線版**
+- [ ] **R 版函式實測** ── `split_incomplete()`、`mark_incomplete()`、`trailing_ma()` 缺值行為尚未在 R 環境實際執行
+- [ ] **未納入 token 生成的色值** ── `SKILL.md`、`docs/`、R 函式內直接寫的色值、Office 樣板仍需人工同步
+- [ ] **`guideline.pdf` 頁數納入 drift 檢查** ── 文件中的頁數目前不受自動驗證
 - [ ] Tableau 主題檔
 - [ ] Looker Studio 色票
 - [ ] 視覺回歸測試（pytest-mpl）
@@ -352,5 +375,6 @@
 
 ---
 
+[1.2.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.2.0
 [1.1.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.1.0
 [1.0.0]: https://github.com/drhao/epi-dataviz-styleguide/releases/tag/v1.0.0

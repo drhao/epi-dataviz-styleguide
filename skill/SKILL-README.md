@@ -108,7 +108,7 @@ python generate_examples.py
 （以下在完整 repo 的 `docs/` 下，不在 skill 資料夾內）
 
 - `docs/guideline.html` — 完整互動式網頁版（人類閱讀）
-- `docs/guideline.pdf` — 列印版（27 頁 A4）
+- `docs/guideline.pdf` — 列印版（28 頁 A4）
 - `docs/guideline.md` — Markdown 全文版（GitHub / Notion）
 
 當組織需要更新指引時，建議**先修改 SKILL.md 與 references/**（agent 用），再同步至 HTML / PDF 版本。
@@ -132,4 +132,4 @@ python generate_examples.py
 
 ## 版本
 
-v1.1 · 2026.06 · 疫情分析應用版
+v1.2 · 2026.12 · 疫情分析應用版
