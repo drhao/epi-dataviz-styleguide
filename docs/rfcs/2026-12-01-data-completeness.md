@@ -2,7 +2,7 @@
 
 - **作者**: Dr. Hao
 - **提案日期**: 2026-12-22
-- **狀態**: Draft v3  <!-- Draft | Pilot | Active | Withdrawn -->
+- **狀態**: Pilot(2026-12-22 起試行)  <!-- Draft | Pilot | Active | Withdrawn -->
 - **目標版本**: (採納時填)
 
 ## Context · 為什麼需要這個規範
@@ -141,19 +141,20 @@ ax.text(dates[-k], ax.get_ylim()[1], f" 近 {k} 日資料尚未完整",
 | B | `skill/assets/examples/_drafts/m3-completeness-B-ma-options.png` | 移動平均:B1 截斷 / B2 虛線延伸(左欄為未標示的 DON'T 對照) |
 | C | `skill/assets/examples/_drafts/m3-completeness-C-missing-values.png` | 缺值:兩種 DON'T vs DO |
 
-### 輔助函式(v3 定稿範圍,Pilot 階段實作)
+### 輔助函式(Pilot 已實作)
 
 職責分開的兩個函式,樣式切換留給呼叫端依 reference 範例處理:
 
 ```python
-def mark_incomplete(ax, start, label=None):
-    """在 start(日期或 x 值)畫界線並加文字標註。不改動既有圖形元素,任何圖表皆可用。"""
+def mark_incomplete(ax, start, label=None, n=None, unit="日"):
+    """在 start(日期或 x 值)畫界線並加文字標註。不改動既有圖形元素,任何圖表皆可用。
+    給 n 時自動組成標準句型「近 N 日資料尚未完整」;label 與 n 至少給一個,否則拋錯。"""
 
 def split_incomplete(values, k):
     """把序列切成 (完整段, 未完整段) 回傳,不涉及繪圖。k 為未完整期數。"""
 ```
 
-另需補完 `trailing_ma()` 的缺值行為(規則 14):窗口內含 `None` / `NaN` 時該期回傳缺值。
+`trailing_ma()` 的缺值行為已補完(規則 14):窗口內含 `None` / `NaN` 時該期回傳 `NaN`;無缺值時行為不變。
 
 皆僅使用 matplotlib / 標準函式庫,不新增 runtime 相依。R 版提供對應函式。
 
@@ -274,8 +275,8 @@ M3 只在「製圖者宣告存在未完整區段或缺值」時啟動。既有�
 
 ## Decision · 決策狀態
 
-- [x] **Draft**   ── 對話討論中
-- [ ] **Pilot**   ── 試行:references 寫好但 `status: draft`,SKILL.md decision tree 不更新
+- [x] **Draft**   ── 對話討論中(v1-v3)
+- [x] **Pilot**   ── 試行:references 寫好但 `status: draft`,SKILL.md decision tree 不更新
 - [ ] **Active**  ── 正式採納:走完 L1→L2→L3,SKILL.md 更新,寫進 CHANGELOG
 - [ ] **Withdrawn** ── 撤回(原因記錄在下方)
 
@@ -284,3 +285,4 @@ M3 只在「製圖者宣告存在未完整區段或缺值」時啟動。既有�
 - **v1(2026-12-22)**:初稿。已確認方向:(1) 界線依疾病而異,規範只定義視覺形式;(2) 類別色票維持現狀,不因本 RFC 調整。候選 A / B 待視覺對照定稿
 - **v2(2026-12-22)**:依視覺對照定稿 ── 直條採 A1 淺色(Pattern E 與黑白輸出例外用斜紋);移動平均線優先採 B2 虛線延伸,B1 截斷為可接受替代。Open questions 1、2 結案,餘 4 題
 - **v3(2026-12-22)**:其餘 4 題結案 ── (1) M3 為 opt-in,預設不套用、不詢問、不設預設天數;(2) Power BI 的 Pattern E 圖表以最淺填色 + 外框降級;(3) 輔助函式拆為 `mark_incomplete()` 與 `split_incomplete()`;(4) 界線文字規定句型。新增「觸發條件」「工具支援範圍」兩段
+- **Pilot(2026-12-22)**:進入試行。新增 `skill/references/M3-data-completeness.md`(`status: draft`);實作 `split_incomplete()`、`mark_incomplete()` 與 `trailing_ma()` 缺值行為(Python + R)及 9 個測試;新增 3 張 Pilot 範例(`m3a` / `m3b` / `m3c`)。`mark_incomplete()` 較 v3 草案多了 `n`、`unit` 參數以產生標準句型。SKILL.md decision tree 依流程暫不更新

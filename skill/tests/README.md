@@ -4,7 +4,7 @@
 
 ## 測試涵蓋範圍
 
-84 個測試案例，分為 10 個測試類別：
+93 個測試案例，分為 11 個測試類別：
 
 | 類別 | 測試項目 | 數量 |
 |------|---------|------|
@@ -14,6 +14,7 @@
 | `TestContrast` | WCAG 對比度（文字 4.5、圖形 3.0、填色 2.4） | 15 |
 | `TestColorBlindness` | 三種色覺障礙下的可區分性 | 11 |
 | `TestTrailingMA` | Trailing 移動平均函式正確性（含小數資料 `decimals`） | 8 |
+| `TestDataCompleteness` | M3 輔助（Pilot）：缺值移動平均、`split_incomplete()`、`mark_incomplete()` | 9 |
 | `TestApplyStyle` | matplotlib 樣式套用不崩潰 | 6 |
 | `TestCrossFileConsistency` | CSV / PowerBI JSON / R 模組 / Quarto / Streamlit 與 Python 模組值級一致 | 10 |
 | `TestMonochrome` | 單色組合（MONOCHROME）正確性與單調性 | 7 |
@@ -46,7 +47,7 @@ python test_palette.py
   ...
 
 ══════════════════════════════════════════════════
-  共 84 個測試  ✓ 84  ✗ 0  ⊘ 0
+  共 93 個測試  ✓ 93  ✗ 0  ⊘ 0
 ══════════════════════════════════════════════════
 ```
 

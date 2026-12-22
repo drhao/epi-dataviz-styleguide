@@ -74,7 +74,7 @@ epi-dataviz-styleguide/
 │   ├── SKILL-README.md
 │   ├── references/        ← 9 種圖表 + 單色規範 + M1/M2 modifier
 │   ├── scripts/           ← Python / R 色票模組 + 範例腳本
-│   ├── tests/             ← 84 個自動化測試
+│   ├── tests/             ← 93 個自動化測試
 │   └── assets/
 │       ├── examples/      ← 預生成範例 PNG
 │       └── sample-data/   ← 12 個範例 CSV 資料集
@@ -219,7 +219,7 @@ pip install pytest
 pytest test_palette.py -v
 ```
 
-84 個測試涵蓋 9 個面向：HEX 格式、色彩完整性、色階順序、WCAG 對比度、色覺障礙、移動平均、樣式套用、跨檔案一致性（含 R／Quarto／Streamlit 交付檔值級比對）、範例資料完整性。
+93 個測試涵蓋 9 個面向：HEX 格式、色彩完整性、色階順序、WCAG 對比度、色覺障礙、移動平均、樣式套用、跨檔案一致性（含 R／Quarto／Streamlit 交付檔值級比對）、範例資料完整性。
 
 修改色票時 **務必先跑測試**，避免破壞核心承諾。
 

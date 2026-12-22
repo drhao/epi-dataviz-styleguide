@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+### Added · 新增(規範 Pilot)
+
+- **資料完整性 modifier(M3)進入 Pilot** ── [RFC 2026-12-01](docs/rfcs/2026-12-01-data-completeness.md)。處理尾端通報延遲未完整與序列中間缺值;**opt-in**(由使用者要求或資料明確提示觸發,不設預設天數)
+  - 新規範草案 `skill/references/M3-data-completeness.md`(`status: draft`,14 條規則)。**SKILL.md decision tree 依 Pilot 流程暫不更新**
+  - `epidemic_palette.py` / `.R` 新增 `split_incomplete()`、`mark_incomplete()`
+  - 3 張 Pilot 範例與 3 張候選對照圖置於 `skill/assets/examples/_drafts/`
+  - 新增 `TestDataCompleteness` 9 個測試(84 → 93)
+
+### Changed · 變更(移動平均缺值行為)
+
+- **`trailing_ma()` 缺值行為明確化**(Python 與 R)── 窗口內含 `None` / `NaN` 時該期回傳 `NaN`;原本 `None` 會拋錯、`NaN` 會被取整函式拋錯或傳染。無缺值的輸入行為不變
+
 ### Added · 新增(色彩系統擴充)
 
 - **6 個類別色完整 10 級色階** ── `skill/scripts/epidemic_palette.py` 新增 `SLATE_SCALE` / `MUSTARD_SCALE` / `TEAL_SCALE` / `BRONZE_SCALE` / `PLUM_SCALE` 5 個常數,加上 `CATEGORICAL_SCALES` dict lookup(`sage` 對應既有 PRIMARY_SCALE)

@@ -245,7 +245,57 @@ trailing_ma <- function(data, window = 7, decimals = 0) {
   n <- length(data)
   vapply(seq_len(n), function(i) {
     lo <- max(1L, i - window + 1L)
-    m <- mean(data[lo:i])
+    win <- data[lo:i]
+    # 窗口內含缺值 → 該期回傳 NA(M3 規則 14),不以較短窗口硬算
+    if (anyNA(win)) return(NA_real_)
+    m <- mean(win)
     if (is.null(decimals)) m else round(m, decimals)
   }, numeric(1))
+}
+
+# === M3 資料完整性 modifier 輔助(Pilot,RFC 2026-12-01)===
+# 規範見 references/M3-data-completeness.md。M3 為 opt-in:
+# 僅在使用者要求或資料明確標示未完整 / 含缺值時使用。
+
+#' 把序列切成完整段與未完整段(不涉及繪圖)
+#'
+#' @param values 向量或 data frame(data frame 依列切分)
+#' @param k 尾端未完整的期數,依疾病與通報管道由製圖者給定
+#' @return list(complete = , incomplete = )
+split_incomplete <- function(values, k) {
+  is_df <- is.data.frame(values)
+  n <- if (is_df) nrow(values) else length(values)
+  if (!is.numeric(k) || length(k) != 1 || k != round(k) || k < 0 || k > n) {
+    stop(sprintf("k 必須是 0 到 %d 之間的整數", n))
+  }
+  head_idx <- seq_len(n - k)
+  tail_idx <- if (k == 0) integer(0) else seq(n - k + 1, n)
+  if (is_df) {
+    list(complete = values[head_idx, , drop = FALSE],
+         incomplete = values[tail_idx, , drop = FALSE])
+  } else {
+    list(complete = values[head_idx], incomplete = values[tail_idx])
+  }
+}
+
+#' 未完整區段的界線與文字標註(M3 規則 5),回傳可加到 ggplot 的圖層
+#'
+#' @param start 界線的 x 位置(日期或數值);直條圖請傳兩根直條之間的位置
+#' @param label 標註文字;省略時由 n 與 unit 組成標準句型
+#' @param n 未完整期數
+#' @param unit 期別單位,「日」或「週」
+mark_incomplete <- function(start, label = NULL, n = NULL, unit = "日") {
+  if (is.null(label)) {
+    if (is.null(n)) {
+      stop("請提供 label 或 n:界線標註必須說明範圍(如「近 7 日資料尚未完整」)")
+    }
+    label <- sprintf("近 %s %s資料尚未完整", n, unit)
+  }
+  list(
+    ggplot2::geom_vline(xintercept = start, colour = EPI_NEUTRAL[["500"]],
+                        linewidth = 0.4, linetype = "dashed"),
+    ggplot2::annotate("text", x = start, y = Inf, label = label,
+                      hjust = -0.05, vjust = 1.4, size = 3.2,
+                      colour = EPI_NEUTRAL[["700"]])
+  )
 }

@@ -451,6 +451,103 @@ class TestTrailingMA:
         assert ma[3] == 30
 
 
+# ============== M3 資料完整性輔助(Pilot)==============
+
+class TestDataCompleteness:
+    """M3 modifier 輔助函式:缺值移動平均、切分、界線標註"""
+
+    @staticmethod
+    def _nan(v):
+        return v != v
+
+    def test_ma_missing_in_window_returns_nan(self):
+        """窗口內含缺值 → 該期為 NaN;缺值離開窗口後恢復"""
+        data = [10, 10, None, 10, 10, 10]
+        ma = ep.trailing_ma(data, window=3)
+        assert ma[:2] == [10, 10]
+        assert all(self._nan(v) for v in ma[2:5])   # 窗口含 index 2
+        assert ma[5] == 10
+
+    def test_ma_nan_treated_same_as_none(self):
+        """NaN 與 None 同樣視為缺值,且不污染窗口以外的期別"""
+        data = [5, float("nan"), 5, 5, 5]
+        ma = ep.trailing_ma(data, window=2)
+        assert ma[0] == 5 and self._nan(ma[1]) and self._nan(ma[2])
+        assert ma[3] == 5 and ma[4] == 5
+
+    def test_ma_missing_not_treated_as_zero(self):
+        """缺值不可當 0 計入平均"""
+        ma = ep.trailing_ma([10, None, 10], window=3)
+        assert self._nan(ma[2]), "含缺值的窗口不應算出 (10+0+10)/3"
+
+    def test_ma_without_missing_unchanged(self):
+        """無缺值時行為不變(仍回傳整數)"""
+        ma = ep.trailing_ma([10, 20, 30], window=3)
+        assert ma == [10, 15, 20] and all(isinstance(v, int) for v in ma)
+
+    def test_split_incomplete(self):
+        vals = [1, 2, 3, 4, 5]
+        assert ep.split_incomplete(vals, 2) == ([1, 2, 3], [4, 5])
+        assert ep.split_incomplete(vals, 0) == ([1, 2, 3, 4, 5], [])
+        assert ep.split_incomplete(vals, 5) == ([], [1, 2, 3, 4, 5])
+
+    def test_split_incomplete_rejects_bad_k(self):
+        for bad in (-1, 6, 1.5, None, True):
+            try:
+                ep.split_incomplete([1, 2, 3, 4, 5], bad)
+            except ValueError:
+                continue
+            assert False, f"k={bad!r} 應拋出 ValueError"
+
+    def test_mark_incomplete_draws_line_and_standard_label(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots()
+        ax.bar(range(10), range(10))
+        n_lines, n_patches = len(ax.lines), len(ax.patches)
+        line, text = ep.mark_incomplete(ax, 6.5, n=3)
+        assert text.get_text() == "近 3 日資料尚未完整"
+        assert line.get_color() == ep.NEUTRAL["500"]
+        assert len(ax.lines) == n_lines + 1
+        assert len(ax.patches) == n_patches, "不應改動既有直條"
+        _, text_w = ep.mark_incomplete(ax, 6.5, n=2, unit="週")
+        assert text_w.get_text() == "近 2 週資料尚未完整"
+        _, text_c = ep.mark_incomplete(ax, 6.5, label="Last 3 days incomplete")
+        assert text_c.get_text() == "Last 3 days incomplete"
+        plt.close(fig)
+
+    def test_mark_incomplete_works_on_date_axis(self):
+        """日期軸(疫情時序圖的常態)也必須可用,且能實際渲染"""
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from datetime import date, timedelta
+        dates = [date(2026, 11, 1) + timedelta(days=i) for i in range(10)]
+        fig, ax = plt.subplots()
+        ax.bar(dates, range(10))
+        # 用英文標註避免無 CJK 字型的環境(如 CI)產生缺字警告
+        _, text = ep.mark_incomplete(ax, dates[-3] - timedelta(hours=12),
+                                     label="Last 3 days incomplete")
+        fig.canvas.draw()
+        assert text.get_text() == "Last 3 days incomplete"
+        plt.close(fig)
+
+    def test_mark_incomplete_requires_range(self):
+        """標註必須說明範圍:label 與 n 都沒給時拒絕"""
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots()
+        try:
+            ep.mark_incomplete(ax, 1)
+        except ValueError:
+            plt.close(fig)
+            return
+        plt.close(fig)
+        assert False, "未提供 label 或 n 應拋出 ValueError"
+
+
 # ============== apply_style 不崩潰 ==============
 
 class TestApplyStyle:
@@ -884,6 +981,7 @@ def _run_without_pytest():
     test_classes = [
         TestHexFormat, TestCompleteness, TestOrdering,
         TestContrast, TestColorBlindness, TestTrailingMA,
+        TestDataCompleteness,
         TestApplyStyle, TestCrossFileConsistency,
         TestMonochrome, TestSampleData,
     ]

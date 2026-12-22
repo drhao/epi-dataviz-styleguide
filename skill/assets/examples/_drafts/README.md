@@ -4,9 +4,17 @@
 
 ## 目前狀態
 
-**目前沒有 Pilot 試行中的規範。**
+**Pilot 試行中:M3 資料完整性 modifier**([RFC 2026-12-01](../../../../docs/rfcs/2026-12-01-data-completeness.md),reference:`skill/references/M3-data-completeness.md`,`status: draft`)
 
-Draft 階段(尚未進 Pilot)的候選對照圖:
+Pilot 範例:
+
+| 範例 | 內容 |
+|---|---|
+| `m3a-completeness-daily-incomplete.png` | 每日直條 + 移動平均,尾端未完整(淺色 + 虛線延伸 + 界線標註) |
+| `m3b-completeness-missing-values.png` | 每週折線 + 移動平均,序列中間缺值 |
+| `m3c-completeness-mono-hatch.png` | Pattern E 單色堆疊,未完整區段用斜紋 |
+
+RFC 定稿前的候選對照圖(保留作為決策紀錄):
 
 | 範例 | 對應 RFC | 用途 |
 |---|---|---|
@@ -14,7 +22,7 @@ Draft 階段(尚未進 Pilot)的候選對照圖:
 | `m3-completeness-B-ma-options.png` | 同上 | 移動平均線:截斷 / 虛線延伸 |
 | `m3-completeness-C-missing-values.png` | 同上 | 缺值:DON'T vs DO |
 
-生成腳本:`generate_m3_drafts.py`(本目錄)。這些是供定稿用的選項比較,**不是規範範例**。
+生成腳本:`generate_m3_drafts.py`(本目錄)。候選對照圖是供定稿用的選項比較,**不是規範範例**。
 
 過往採納紀錄:
 
