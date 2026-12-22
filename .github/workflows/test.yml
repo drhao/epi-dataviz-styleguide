@@ -2,7 +2,7 @@ name: CI
 
 # 自動跑核心驗證,避免規範漂移與測試 regression
 # - build_tokens.py --check:色票交付檔必須與 tokens/palette.json 生成結果一致
-# - test_palette.py:84 個 palette + 跨檔案一致性自動化測試
+# - test_palette.py:93 個 palette + 跨檔案一致性自動化測試
 # - check_drift.py:21 個跨文件概念覆蓋 + 過時用詞檢查 + 文件數字比對
 
 on:
@@ -42,7 +42,7 @@ jobs:
         # 僅用標準函式庫;色值只能改 tokens/palette.json 再跑 build_tokens.py
         run: python3 dev-tools/build_tokens.py --check
 
-      - name: Run test_palette.py (84 tests)
+      - name: Run test_palette.py (93 tests)
         run: python3 skill/tests/test_palette.py
 
       - name: Run check_drift.py (cross-file consistency)

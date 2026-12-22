@@ -170,7 +170,7 @@ python3 quickstart_with_sample_data.py
   - 新增的群組要輸出到哪些交付檔,在 `dev-tools/build_tokens.py` 的 `render_*` 函式補上
 - [ ] **`skill/scripts/epidemic_palette.py`**（若涉及輔助函式）
   - 新增/修改 function(`GENERATED` 區塊內的色彩常數不手改)
-  - 跑 `python tests/test_palette.py` 確認 84 個測試全過
+  - 跑 `python tests/test_palette.py` 確認 93 個測試全過
 - [ ] **`skill/references/XX-name.md`**（圖表類型詳細規範）
   - 規則描述、適用情境、不適用情境、常見錯誤、程式碼範例
 - [ ] **`skill/SKILL.md`**（AI agent 第一手依據）
@@ -315,7 +315,7 @@ repo 已配置 `docs/index.html` 作為 GitHub Pages 入口頁。Pages 從 `main
 
 **必跑:**
 
-- [ ] `python3 skill/tests/test_palette.py` 全部通過(目前 84 個測試)
+- [ ] `python3 skill/tests/test_palette.py` 全部通過(目前 93 個測試)
 - [ ] `python3 dev-tools/check_drift.py` 21/21 概念覆蓋 + 0 過時用詞 + 生成檔同步 + 文件數字相符
 - [ ] `grep -rn "TODO\|FIXME\|XXX" .` 沒有殘留未完成標記
 - [ ] 文字內容仍符合「4 項核心原則」

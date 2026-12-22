@@ -303,6 +303,9 @@ def trailing_ma(data, window=7, decimals=0):
       1. 通用慣例(WHO/CDC/JHU 等公開儀表板皆採 trailing)
       2. 即時 dashboard 場景無未來資料可用
       3. 不需要在不同情境切換不同 MA 演算法
+
+    缺值(None 或 NaN):窗口內只要含缺值,該期回傳 NaN,不以較短窗口硬算、
+    不以 0 代替(M3 資料完整性 modifier 規則 14)。畫成折線時線段會在該處斷開。
     """
     def _round(v):
         if decimals is None:
@@ -310,11 +313,76 @@ def trailing_ma(data, window=7, decimals=0):
         return round(v) if decimals == 0 else round(v, decimals)
 
     n = len(data)
-    return [
-        _round(sum(data[max(0, i - window + 1):i + 1]) /
-               min(window, i + 1))
-        for i in range(n)
-    ]
+    out = []
+    for i in range(n):
+        win = data[max(0, i - window + 1):i + 1]
+        if any(_is_missing(v) for v in win):
+            out.append(float("nan"))
+        else:
+            out.append(_round(sum(win) / len(win)))
+    return out
+
+
+def _is_missing(v):
+    """None 或 NaN 視為缺值"""
+    return v is None or v != v
+
+
+# === M3 資料完整性 modifier 輔助(Pilot,RFC 2026-12-01)===
+# 規範見 references/M3-data-completeness.md。M3 為 opt-in:
+# 僅在使用者要求或資料明確標示未完整 / 含缺值時使用。
+
+def split_incomplete(values, k):
+    """把序列切成 (完整段, 未完整段),不涉及繪圖
+
+    Args:
+        values: 任何可切片的序列(數值、日期皆可)
+        k: 尾端未完整的期數。依疾病與通報管道由製圖者給定,本函式不設預設值
+
+    Returns:
+        (complete, incomplete) —— 即 (values[:-k], values[-k:]);k=0 時未完整段為空
+    """
+    n = len(values)
+    if not isinstance(k, int) or isinstance(k, bool) or k < 0 or k > n:
+        raise ValueError(f"k 必須是 0 到 {n} 之間的整數,收到 {k!r}")
+    if k == 0:
+        return values[:], values[:0]
+    return values[:-k], values[-k:]
+
+
+def mark_incomplete(ax, start, label=None, n=None, unit="日"):
+    """在未完整區段的起點畫界線並加文字標註(M3 規則 5)
+
+    只新增界線與文字,不改動既有圖形元素;直條 / 折線的樣式切換由呼叫端處理。
+
+    Args:
+        ax: matplotlib Axes
+        start: 界線的 x 位置(日期或數值)。直條圖請傳兩根直條之間的位置,
+               例如每日資料用 `dates[-k] - timedelta(hours=12)`
+        label: 標註文字。省略時由 n 與 unit 組成標準句型
+        n: 未完整期數,用於標準句型「近 N 日資料尚未完整」
+        unit: 期別單位,「日」或「週」
+
+    Returns:
+        (line, text) —— 界線與標註的 artist
+
+    標註必須說明範圍:label 與 n 至少要給一個,否則拋出 ValueError。
+    """
+    if label is None:
+        if n is None:
+            raise ValueError(
+                "請提供 label 或 n:界線標註必須說明範圍(如「近 7 日資料尚未完整」)")
+        label = f"近 {n} {unit}資料尚未完整"
+    line = ax.axvline(start, color=NEUTRAL["500"], linewidth=1,
+                      linestyle=(0, (4, 3)), zorder=3)
+    # annotate 不會自動轉換日期單位,先轉成軸的數值座標
+    text = ax.annotate(
+        label, xy=(ax.convert_xunits(start), 0.98),
+        xycoords=ax.get_xaxis_transform(),
+        xytext=(6, 0), textcoords="offset points",
+        ha="left", va="top", fontsize=9, color=NEUTRAL["700"],
+        linespacing=1.35)
+    return line, text
 
 
 def hide_y_axis(ax):
