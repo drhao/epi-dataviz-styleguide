@@ -739,6 +739,35 @@ def check_generated_files() -> tuple[list[str], dict[str, str]]:
     return build_tokens.check()
 
 
+# 色票模組中,色值只能出現在 GENERATED 區塊;函式要用顏色時引用區塊內的常數
+# (Python:NEUTRAL["300"];R:EPI_NEUTRAL[["300"]])。這樣改 token 後函式會跟著變。
+HEX_LITERAL_FREE_MODULES = [
+    "skill/scripts/epidemic_palette.py",
+    "skill/scripts/epidemic_palette.R",
+]
+
+
+def find_hex_outside_generated() -> list[tuple[str, int, str]]:
+    """回傳色票模組 GENERATED 區塊之外的 HEX 字面值:[(檔案, 行號, 色值)]。
+
+    只抓程式碼中帶引號的字面值("#RRGGBB" / '#RRGGBB'),註解與說明文字不算。
+    """
+    literal = re.compile(r"""["'](#[0-9A-Fa-f]{6})["']""")
+    findings = []
+    for relpath in HEX_LITERAL_FREE_MODULES:
+        inside = False
+        lines = (REPO_ROOT / relpath).read_text(encoding="utf-8").splitlines()
+        for lineno, line in enumerate(lines, 1):
+            if "BEGIN GENERATED:" in line:
+                inside = True
+            elif "END GENERATED:" in line:
+                inside = False
+            elif not inside and not line.lstrip().startswith("#"):
+                for m in literal.finditer(line):
+                    findings.append((relpath, lineno, m.group(1)))
+    return findings
+
+
 # ============== 檢查邏輯 ==============
 
 def file_contains_any(path: Path, keywords: list[str]) -> bool:
@@ -879,16 +908,24 @@ def main():
     print("【色票生成檔同步檢查】")
     print()
     token_errors, stale_files = check_generated_files()
-    generated_ok = not token_errors and not stale_files
+    stray_hex = find_hex_outside_generated()
+    generated_ok = not token_errors and not stale_files and not stray_hex
     if generated_ok:
         print("  ✓ 色票交付檔與 tokens/palette.json 一致")
+        print("  ✓ 色票模組的 GENERATED 區塊外沒有 HEX 字面值")
     else:
         for e in token_errors:
             print(f"  ✗ tokens/palette.json:{e}")
         for relpath in stale_files:
             print(f"  ✗ 與 tokens/palette.json 不一致:{relpath}")
-        print("      修正:python3 dev-tools/build_tokens.py"
-              "(詳細差異:加 --check)")
+        if token_errors or stale_files:
+            print("      修正:python3 dev-tools/build_tokens.py"
+                  "(詳細差異:加 --check)")
+        for relpath, lineno, value in stray_hex:
+            print(f"  ✗ GENERATED 區塊外的 HEX 字面值:{relpath}:{lineno}  {value}")
+        if stray_hex:
+            print("      修正:改為引用區塊內的常數"
+                  '(Python:NEUTRAL["300"];R:EPI_NEUTRAL[["300"]])')
     print()
 
     # === 文件數字檢查 ===

@@ -53,7 +53,9 @@ python3 dev-tools/build_tokens.py --check   # 只比對不寫檔;不一致則印
 
 **設計取捨：**生成結果不含時間戳,同一份 token 永遠產生相同位元組,`--check` 才能在 CI 重現。`epidemic_palette.py` 的常數是生成出來的字面值,import 時不讀 JSON、不增加相依,`skill/` 資料夾可單獨複製使用。
 
-**尚未納入生成的色值**(仍需人工同步,改色票時留意)：`epidemic_palette.R` 的 `theme_epi()` 等函式內直接寫的中性色 HEX、`docs/` 與 `skill/SKILL.md` 等文件中的色值、`dev-tools/build_office_templates.py` 產出的 Office 樣板。
+**色票模組的函式不寫 HEX 字面值：**`epidemic_palette.py` 與 `epidemic_palette.R` 的函式(如 `theme_epi()`)要用顏色時,引用 GENERATED 區塊內的常數(`NEUTRAL["300"]`、`EPI_NEUTRAL[["300"]]`、`EPI_PRIMARY_DARKER`),所以改 token 後函式會跟著變。`check_drift.py` 會擋下區塊外帶引號的 HEX 字面值。
+
+**尚未納入生成的色值**(仍需人工同步,改色票時留意)：`docs/` 與 `skill/SKILL.md` 等文件中的色值、`dev-tools/build_office_templates.py` 產出的 Office 樣板。
 
 `generate_categorical_scales.py` 印出的色階是提案值:採用時把 HEX 填進 `tokens/palette.json` 的 `categorical_scales`,再跑本工具。
 
@@ -222,7 +224,7 @@ python dev-tools/check_drift.py
 
 掃描範圍是 `COUNT_SCAN_GLOBS`(README、AGENTS、CONTRIBUTING、`skill/` 與 `docs/` 的 md / html、CI workflow);`CHANGELOG.md` 與 `docs/rfcs/` 記錄的是當時的數字,不掃。數字不符時會列出檔案、行號與原文,照著改即可。文件若用了新的寫法(例如「N 項測試」),在 `COUNT_CLAIMS` 對應項目補一條 regex;某一項完全比對不到任何文件時也會失敗,避免 pattern 悄悄失效。
 
-**生成檔同步檢查：**等同 `build_tokens.py --check`(直接呼叫其比對邏輯),讓只跑 `check_drift.py` 的人也能發現手改了生成內容。
+**生成檔同步檢查：**等同 `build_tokens.py --check`(直接呼叫其比對邏輯),讓只跑 `check_drift.py` 的人也能發現手改了生成內容。另外檢查 `epidemic_palette.py` / `.R` 在 GENERATED 區塊之外沒有帶引號的 HEX 字面值(註解不算),避免函式裡寫死的色值脫離 token。
 
 **Exit codes：**
 - `0` = 所有檢查通過
