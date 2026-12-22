@@ -84,30 +84,41 @@ v1.0 的所有規範(patterns A-E、9 種圖表、4 項核心原則等)視為 **
 
 最常見也最敏感的變動，因為色彩牽動整套指引的一致性。
 
+色票的**唯一權威源是 [`tokens/palette.json`](./tokens/palette.json)**。Python / R 模組的色彩常數、`palette.csv`、Power BI 主題、Quarto 與 Streamlit 設定中的色值,全部由 `dev-tools/build_tokens.py` 從它生成 ── **不要直接改那些檔案裡的色值,也不需要再手動 `cp`**。
+
 ```bash
-# 1. 編輯 Python 色票模組
-vim skill/scripts/epidemic_palette.py
+# 1. 編輯 token 檔(色值、名稱、用途說明都在這裡)
+vim tokens/palette.json
 
-# 2. 立即跑測試（最重要的一步）
-cd skill/tests
-python3 test_palette.py
+# 2. 生成所有交付檔(僅用標準函式庫)
+python3 dev-tools/build_tokens.py
 
-# 3. 若測試通過,同步更新 CSV 與 PowerBI 主題
-vim skill/epidemic-dataviz-palette.csv
-vim skill/epidemic-dataviz-theme.json
-cp skill/epidemic-dataviz-palette.csv resources/palette.csv
-cp skill/epidemic-dataviz-theme.json resources/powerbi-theme.json
+# 3. 立即跑測試（最重要的一步）
+python3 skill/tests/test_palette.py
 
-# 4. 重新跑跨檔案一致性測試
-python3 test_palette.py
-
-# 5. 重新生成範例 PNG（視覺確認新色票效果）
-cd ../scripts
+# 4. 重新生成範例 PNG（視覺確認新色票效果）
+cd skill/scripts
 python3 generate_examples.py
 
-# 6. 重新生成 quickstart 圖（確認從 sample-data 出圖仍正確）
+# 5. 重新生成 quickstart 圖（確認從 sample-data 出圖仍正確）
 python3 quickstart_with_sample_data.py
 ```
+
+**哪些內容是生成的？**
+
+| 檔案 | 生成範圍 |
+|------|---------|
+| `resources/palette.csv`、`skill/epidemic-dataviz-palette.csv` | 整檔 |
+| `resources/powerbi-theme.json`、`skill/epidemic-dataviz-theme.json` | 整檔(版面樣板在 `build_tokens.py` 內) |
+| `skill/scripts/epidemic_palette.py`、`epidemic_palette.R` | `BEGIN GENERATED: palette` 至 `END GENERATED: palette` 之間的色彩常數 |
+| `resources/quarto/_brand.yml`、`epidemic.scss`、`resources/streamlit/config.toml` | 各自的 `BEGIN GENERATED` / `END GENERATED` 區塊 |
+
+標記以外的部分(函式、說明註解、字型設定)照常手寫。`epidemic_palette.py` 的常數仍是寫在檔案裡的字面值,import 時不讀 JSON,所以 `skill/` 資料夾單獨複製出去照樣能用。
+
+直接手改生成內容會被 `python3 dev-tools/build_tokens.py --check` 擋下(CI 會跑,`check_drift.py` 也會一併檢查);下次執行 build 時手改的內容也會被覆寫。
+
+- **新增一個色值給既有交付檔使用**:在 `tokens/palette.json` 加值 → 在 `build_tokens.py` 對應的 `render_*` 函式或樣板引用它 → 跑 build。
+- **token 檔內部一致性**:同一色值會以不同角色重複出現(主色同時是 `primary.base`、`primary_scale.500`、`categorical[0]`;各類別色階的 500 級等於該類別色)。`build_tokens.py` 會在生成前驗證這些關係,只改到其中一處會直接報錯。
 
 **測試失敗時怎麼辦？**
 
@@ -117,12 +128,12 @@ python3 quickstart_with_sample_data.py
 |---------|------|
 | 對比度不足（WCAG） | 加深該色，或將該色從「文字／線條」用途中移除 |
 | 色覺障礙下難區分 | 調整其中一色的色相／明度／飽和度 |
-| 主色被誤改 | 確認 `PRIMARY = "#739A6D"`，這是組織主色，不可變動 |
-| 跨檔案不一致 | 同步更新 CSV/JSON/SKILL.md，確保多處引用一致 |
+| 主色被誤改 | 確認 `tokens/palette.json` 的 `primary.base` 為 `#739A6D`，這是組織主色，不可變動 |
+| 跨檔案不一致 | 先跑 `python3 dev-tools/build_tokens.py`(交付檔應由 token 生成,而非手改);`SKILL.md` 等文件中的色值仍需手動同步 |
 
 絕對不要為了讓測試通過而調整測試門檻。**測試是承諾的化身**，調門檻等於降低指引品質。
 
-**色票變動 = 跨文件變動**：色彩 HEX 值出現在 `docs/guideline.html` 的色卡、`docs/guideline.md` 的色票表格、`docs/index.html` 的 Pages 色票區。完成色票本身的修改後，請接續執行「場景 B Level 3」階段二、階段三的 checklist，把新色票同步到所有展示文件。
+**色票變動 = 跨文件變動**：`build_tokens.py` 只生成上表的交付檔。色彩 HEX 值還出現在 `docs/guideline.html` 的色卡、`docs/guideline.md` 的色票表格、`docs/index.html` 的 Pages 色票區。完成色票本身的修改後，請接續執行「場景 B Level 3」階段二、階段三的 checklist，把新色票同步到所有展示文件。
 
 ### 場景 B：修改規範文字
 
@@ -154,8 +165,11 @@ python3 quickstart_with_sample_data.py
 
 ###### 階段一：規範核心修改
 
-- [ ] **`skill/scripts/epidemic_palette.py`**（若涉及色票、輔助函式）
-  - 新增/修改 dict、常數、function
+- [ ] **`tokens/palette.json`**（若涉及色票）
+  - 色值、新增色彩群組改這裡,再跑 `python3 dev-tools/build_tokens.py` 生成交付檔
+  - 新增的群組要輸出到哪些交付檔,在 `dev-tools/build_tokens.py` 的 `render_*` 函式補上
+- [ ] **`skill/scripts/epidemic_palette.py`**（若涉及輔助函式）
+  - 新增/修改 function(`GENERATED` 區塊內的色彩常數不手改)
   - 跑 `python tests/test_palette.py` 確認 84 個測試全過
 - [ ] **`skill/references/XX-name.md`**（圖表類型詳細規範）
   - 規則描述、適用情境、不適用情境、常見錯誤、程式碼範例
@@ -262,7 +276,7 @@ python3 dev-tools/build_pdf.py
 python3 dev-tools/check_drift.py
 ```
 
-工具會掃描關鍵概念（如「Pattern E」、「主色 #739A6D」、「trailing MA」等）在各文件層級的覆蓋情況,並警告過時用詞殘留。
+工具會掃描關鍵概念（如「Pattern E」、「主色 #739A6D」、「trailing MA」等）在各文件層級的覆蓋情況,並警告過時用詞殘留。另外有兩項是用實際值驗證:色票交付檔是否與 `tokens/palette.json` 一致,以及各文件寫到的測試數 / 概念檢查數 / 範例 PNG 數是否等於實際計算結果 ── 新增測試或範例圖後,它會列出哪些檔案的哪一行數字需要更新。
 
 新增規範時,記得在 `dev-tools/check_drift.py` 的 `CHECKS` 列表加入對應檢查項目,這樣未來的變動就會自動驗證。
 
@@ -295,20 +309,20 @@ repo 已配置 `docs/index.html` 作為 GitHub Pages 入口頁。Pages 從 `main
 每次 commit 上版前確認:
 
 > **CI 自動化**:對 `main` 的 push / PR 會由 GitHub Actions 自動跑
-> `test_palette.py` 與 `check_drift.py`(見 `.github/workflows/test.yml`)。
+> `build_tokens.py --check`、`test_palette.py` 與 `check_drift.py`(見 `.github/workflows/test.yml`)。
 > 失敗會在 PR 內顯示紅勾。下面 checklist 是本機 pre-flight,可降低
 > push 後才發現問題的成本。
 
 **必跑:**
 
 - [ ] `python3 skill/tests/test_palette.py` 全部通過(目前 84 個測試)
-- [ ] `python3 dev-tools/check_drift.py` 18/18 概念覆蓋 + 0 過時用詞
+- [ ] `python3 dev-tools/check_drift.py` 21/21 概念覆蓋 + 0 過時用詞 + 生成檔同步 + 文件數字相符
 - [ ] `grep -rn "TODO\|FIXME\|XXX" .` 沒有殘留未完成標記
 - [ ] 文字內容仍符合「4 項核心原則」
 
 **依變動類型補跑：**
 
-- [ ] 若改色票：CSV 與 PowerBI JSON 已同步、`resources/` 目錄已 `cp` 對應檔
+- [ ] 若改色票：改的是 `tokens/palette.json`,且已跑 `python3 dev-tools/build_tokens.py`(`--check` 通過)
 - [ ] 若改規範文字：場景 B Level 3 的所有 checklist 已跑完（**特別是 HTML/PDF 是否同步**）
 - [ ] 若新增/修改圖表：範例 PNG 已重新生成,必要時複製到 `docs/examples/`
 - [ ] 若涉及 SKILL.md：跨參考表格、決策樹、Reference Files 表格三處一致

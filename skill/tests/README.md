@@ -77,12 +77,13 @@ python test_palette.py
 
 ## 修改色票時的工作流程
 
-1. 編輯 `scripts/epidemic_palette.py`
-2. 執行測試：`python tests/test_palette.py`
-3. 若有失敗，依失敗訊息修正色票或修正測試門檻
-4. 同步更新 `epidemic-dataviz-palette.csv` 與 `epidemic-dataviz-theme.json`
-5. 重新執行測試以確認跨檔案一致
-6. 重新生成範例 PNG：`python scripts/generate_examples.py`
+色票的權威源是 repo 根目錄的 `tokens/palette.json`;`scripts/epidemic_palette.py` 與 `.R` 的色彩常數、`epidemic-dataviz-palette.csv`、`epidemic-dataviz-theme.json` 都由 `dev-tools/build_tokens.py` 生成(`tokens/`、`dev-tools/` 屬 repo 層級,單獨安裝 `skill/` 時不含)。
+
+1. 編輯 `tokens/palette.json`
+2. 生成交付檔：`python3 dev-tools/build_tokens.py`（從 repo 根目錄）
+3. 執行測試：`python tests/test_palette.py`
+4. 若有失敗，依失敗訊息修正 token 檔中的色值後重跑步驟 2–3（不要為了通過而調整測試門檻）
+5. 重新生成範例 PNG：`python scripts/generate_examples.py`
 
 ## CI 整合
 

@@ -1,0 +1,78 @@
+{
+  "_readme": [
+    "疫情資料視覺化指引 — 色票權威源（single source of truth）。",
+    "修改色值只改這一份，然後執行 python3 dev-tools/build_tokens.py 生成各交付檔，",
+    "再跑 python3 skill/tests/test_palette.py。生成目標清單見 dev-tools/build_tokens.py。",
+    "name / usage 欄位供 palette.csv 使用；note / description 會成為 Python 模組內的註解。"
+  ],
+  "base": {"white": "#FFFFFF"},
+  "primary": {"base": "#739A6D", "light": "#B4C9B1", "dark": "#5D7F58", "darker": "#374C34"},
+  "primary_scale": {
+    "50": {"hex": "#F6F9F6", "name": "Primary 50", "usage": "背景最淺"},
+    "100": {"hex": "#E8EEE7", "name": "Primary 100", "usage": "卡片底色"},
+    "200": {"hex": "#D1DECF", "name": "Primary 200", "usage": "淺色填充"},
+    "300": {"hex": "#B4C9B1", "name": "Primary 300", "usage": "淺強調"},
+    "400": {"hex": "#91B08C", "name": "Primary 400", "usage": "中淺"},
+    "500": {"hex": "#739A6D", "name": "Primary 500 (PRIMARY)", "usage": "主色 長條圖填色"},
+    "600": {"hex": "#5D7F58", "name": "Primary 600", "usage": "折線主要序列"},
+    "700": {"hex": "#496345", "name": "Primary 700", "usage": "文字 強調"},
+    "800": {"hex": "#374C34", "name": "Primary 800", "usage": "深色標題"},
+    "900": {"hex": "#253423", "name": "Primary 900", "usage": "最深背景"}
+  },
+  "monochrome": {
+    "focus_2": {"colors": ["#496345", "#CACFC9"], "description": ["2 序列：本機關 vs 其他/平均（深色 + 淺中性灰）", "對比 ≥ 2.0,焦點與對照清楚可分"]},
+    "scale_3": {"colors": ["#B4C9B1", "#739A6D", "#374C34"], "description": ["3 序列：低/中/高，或 過去/現在/未來 (淺→深)"]},
+    "scale_4": {"colors": ["#D1DECF", "#91B08C", "#5D7F58", "#374C34"], "description": ["4 序列：序數類別,如 第1/2/3/4季,輕/中/重/極重症 (淺→深)"]},
+    "scale_5": {"colors": ["#D1DECF", "#B4C9B1", "#91B08C", "#5D7F58", "#374C34"], "description": ["5 序列：細緻層次,如 5 個年齡層,5 個區間 (淺→深)"]},
+    "scale_6": {"colors": ["#E8EEE7", "#D1DECF", "#B4C9B1", "#91B08C", "#5D7F58", "#374C34"], "description": ["6 序列：完整年齡帶,6 個月份,等等 (淺→深)"]},
+    "scale_7": {"colors": ["#E8EEE7", "#D1DECF", "#B4C9B1", "#91B08C", "#739A6D", "#5D7F58", "#374C34"], "description": ["7 序列：一週、7 個年齡組,需要強化視覺間距 (淺→深)"]}
+  },
+  "categorical": [
+    {"key": "sage", "hex": "#739A6D", "name": "01 Sage", "usage": "類別第一順位 主色", "note": "主色"},
+    {"key": "slate", "hex": "#587A9D", "name": "02 Slate Blue", "usage": "類別第二順位"},
+    {"key": "mustard", "hex": "#C8A041", "name": "03 Mustard", "usage": "類別第三順位"},
+    {"key": "teal", "hex": "#49888D", "name": "04 Teal", "usage": "類別第四順位"},
+    {"key": "bronze", "hex": "#916E46", "name": "05 Bronze", "usage": "類別第五順位"},
+    {"key": "plum", "hex": "#955F71", "name": "06 Plum", "usage": "類別第六順位"}
+  ],
+  "scale_step_usage": {"50": "極淺背景", "100": "卡片底色", "200": "輕度填色", "300": "中度填色 / 圖示", "400": "中等飽和", "500": "主色(類別配色)", "600": "折線深版", "700": "文字 / 邊框", "800": "深色標題", "900": "極深背景"},
+  "categorical_scales": {
+    "slate": {"50": "#EBEDF0", "100": "#DBE0E6", "200": "#CBD6E2", "300": "#A8B9CD", "400": "#7E97B7", "500": "#587A9D", "600": "#486480", "700": "#394E64", "800": "#2A3B4D", "900": "#1C2835"},
+    "mustard": {"50": "#F2F0E8", "100": "#EBE6D6", "200": "#EDE4C0", "300": "#E1D299", "400": "#D4BD68", "500": "#C8A041", "600": "#A88531", "700": "#826727", "800": "#654F1C", "900": "#463612"},
+    "teal": {"50": "#EAF0F0", "100": "#DAE6E6", "200": "#C9E2E4", "300": "#A8CFD2", "400": "#7FB9BD", "500": "#49888D", "600": "#3C6F73", "700": "#2F575A", "800": "#234345", "900": "#172E2F"},
+    "bronze": {"50": "#F0EDEA", "100": "#E7DFDA", "200": "#E5D4C8", "300": "#D4B9A6", "400": "#C0987C", "500": "#916E46", "600": "#765A39", "700": "#5C462D", "800": "#473622", "900": "#312416"},
+    "plum": {"50": "#EFEBEE", "100": "#E5DCE2", "200": "#E0CDDA", "300": "#CCAEC0", "400": "#B4889E", "500": "#955F71", "600": "#7A4E5C", "700": "#5F3D48", "800": "#492E37", "900": "#321F25"}
+  },
+  "line": {
+    "primary": {"hex": "#5D7F58", "csv_code": "line-primary", "name": "Line Primary (折線深主色)", "usage": "折線圖主序列"},
+    "blue": {"hex": "#587A9D"},
+    "yellow": {"hex": "#A8821F", "csv_code": "line-mustard", "name": "Line Mustard (折線深黃)", "usage": "折線圖黃色序列", "note": "Mustard 加深"},
+    "teal": {"hex": "#356B70"}
+  },
+  "accent": {
+    "alert": {"hex": "#BE373C", "name": "Alert Red", "usage": "最強警示"},
+    "terracotta": {"hex": "#B5584A", "name": "Terracotta", "usage": "次強警示"},
+    "clay": {"hex": "#B87B61", "name": "Clay", "usage": "柔和強調"},
+    "caution": {"hex": "#D2962D", "name": "Caution Amber", "usage": "注意提醒"}
+  },
+  "neutral": {
+    "50": {"hex": "#FAFAFA", "usage": "頁面背景"},
+    "100": {"hex": "#F2F3F1", "usage": "卡片背景"},
+    "200": {"hex": "#E4E7E4", "usage": "邊框"},
+    "300": {"hex": "#CACFC9", "usage": "網格線"},
+    "400": {"hex": "#A2ABA0", "usage": "對照線 次要文字"},
+    "500": {"hex": "#7A8778", "usage": "輔助文字"},
+    "600": {"hex": "#5D675B", "usage": "次標題"},
+    "700": {"hex": "#444C43", "usage": "正文"},
+    "800": {"hex": "#2C312B", "usage": "深色文字"},
+    "900": {"hex": "#181B18", "usage": "最深文字"}
+  },
+  "semantic": {
+    "success": {"hex": "#54734F", "name": "Success", "usage": "達標 正向"},
+    "warning": {"hex": "#D2962D", "name": "Warning", "usage": "警示 接近閾值"},
+    "danger": {"hex": "#BE373C", "name": "Danger", "usage": "未達標 異常"},
+    "info": {"hex": "#477A9E", "name": "Info", "usage": "提示 參考"}
+  },
+  "sequential": ["#F1F5F0", "#D4E0D2", "#AEC5AB", "#8BAC86", "#6A9164", "#506D4B", "#354832"],
+  "diverging": ["#476043", "#71936C", "#B2BFB0", "#F2F3F2", "#D8C5C0", "#BC8776", "#965440"]
+}

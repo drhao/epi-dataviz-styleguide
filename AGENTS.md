@@ -53,7 +53,16 @@ python3 skill/tests/test_palette.py
 
 **測試失敗時不要為了讓測試通過而調整測試門檻**。測試是承諾的化身,門檻是用來捍衛規範品質的。
 
-### 3. 跨文件同步
+### 3. 色票只改 token 檔
+
+色值不要直接改 `epidemic_palette.py`、`.R`、CSV、JSON、Quarto、Streamlit 檔 ── 改 `tokens/palette.json` 後生成:
+
+```bash
+python3 dev-tools/build_tokens.py          # 生成
+python3 dev-tools/build_tokens.py --check  # 只比對(CI 用),不一致則 exit 1
+```
+
+### 4. 跨文件同步
 
 最容易犯的錯：改了 `skill/SKILL.md`,忘了同步 `docs/guideline.html`、`docs/guideline.pdf`、`docs/index.html`。
 
@@ -63,9 +72,9 @@ python3 skill/tests/test_palette.py
 python3 dev-tools/check_drift.py
 ```
 
-這個工具會掃描關鍵概念在各文件中的出現,提醒你哪裡可能漏改。
+這個工具會掃描關鍵概念在各文件中的出現,提醒你哪裡可能漏改。它也會實際計算測試數、概念檢查數、範例 PNG 數,比對各文件寫到的數字 ── 你新增測試或範例圖後,照它列出的檔案與行號更新即可,不必自己 grep。
 
-### 4. 重新生成 PDF
+### 5. 重新生成 PDF
 
 只要動了 `docs/guideline.html`,就要重新生成 PDF：
 
@@ -80,6 +89,14 @@ python3 dev-tools/build_pdf.py
 把 repo 想成三層：
 
 ```
+┌─────────────────────────────────────────┐
+│  L0: 色票權威源 (唯一手改色值的地方)      │
+│  tokens/palette.json                    │
+└─────────────────────────────────────────┘
+        ↓ 生成 (dev-tools/build_tokens.py)
+          epidemic_palette.py / .R 的色彩常數、
+          palette.csv、Power BI JSON、
+          Quarto / Streamlit 設定中的色值
 ┌─────────────────────────────────────────┐
 │  L1: 規範權威源 (給 AI agent 看)         │
 │  skill/SKILL.md + skill/references/     │
@@ -99,6 +116,8 @@ python3 dev-tools/build_pdf.py
 ```
 
 **修改規範時,務必由上往下同步**——先改 L1 的權威源,再層層往下擴散。反向修改會導致權威源失去 single source of truth 地位。
+
+**色值只在一個地方改:`tokens/palette.json`**,然後跑 `python3 dev-tools/build_tokens.py`。交付檔中 `BEGIN GENERATED` / `END GENERATED` 標記之間的內容、以及整份 `palette.csv` 與 Power BI JSON 都是生成的,手改會被 `--check` 擋下並在下次 build 被覆寫。`epidemic_palette.py` 的函式與標記外的註解仍是手寫的 L1 內容。文件層(`SKILL.md`、`docs/`)裡的色值不在生成範圍,仍需人工同步。
 
 ## 重要設計決策（不可違反）
 
@@ -121,14 +140,17 @@ python3 dev-tools/build_pdf.py
 - ❌ 不要把真實個資放進 `skill/assets/sample-data/`（所有範例資料必須虛構）
 - ❌ 不要在公開 commit message 中提及敏感資訊（repo 公開可見）
 - ❌ 不要直接修改 `docs/guideline.pdf`——它從 HTML 自動生成,改 HTML 後跑 `build_pdf.py`
+- ❌ 不要手改 `GENERATED` 區塊、`palette.csv`、Power BI JSON 裡的色值——它們從 `tokens/palette.json` 生成,改 token 後跑 `build_tokens.py`
 
 ## 開發工具速查
 
 | 工具 | 路徑 | 用途 |
 |------|------|------|
 | 跑測試 | `python3 skill/tests/test_palette.py` | 驗證色彩規範 |
+| 生成色票交付檔 | `python3 dev-tools/build_tokens.py` | 改了 `tokens/palette.json` 之後 |
+| 檢查生成檔同步 | `python3 dev-tools/build_tokens.py --check` | 上版前;CI 也會跑 |
 | 重生 PDF | `python3 dev-tools/build_pdf.py` | HTML 改了之後同步 PDF |
-| 跨檔案漂移檢查 | `python3 dev-tools/check_drift.py` | L3 變動後確認沒漏改 |
+| 跨檔案漂移檢查 | `python3 dev-tools/check_drift.py` | L3 變動後確認沒漏改(含生成檔同步、文件數字) |
 | 重生範例 PNG | `python3 skill/scripts/generate_examples.py` | 色票或範例改了之後 |
 | 重生範例資料 | `python3 skill/scripts/generate_sample_data.py` | 範例 CSV 需更新時 |
 | 跑 quickstart | `python3 skill/scripts/quickstart_with_sample_data.py` | 驗證讀資料+繪圖整合 |

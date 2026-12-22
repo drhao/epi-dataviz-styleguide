@@ -10,12 +10,18 @@ check_drift.py — 跨檔案一致性檢查工具
 或從 dev-tools/ 目錄：
     cd dev-tools && python check_drift.py
 
+除了概念覆蓋與過時用詞,另外兩項是「用實際值驗證」:
+    - 生成檔同步:呼叫 build_tokens.py 的比對邏輯,確認色票交付檔與
+      tokens/palette.json 一致(等同 `build_tokens.py --check`)
+    - 文件數字:實際計算測試數、概念檢查數、範例 PNG 數,比對各文件中寫到的數字
+
 回傳 exit code:
     0 = 全部檢查通過
     1 = 有檢查項目失敗（顯示哪些檔案缺漏）
 """
 from __future__ import annotations
 
+import ast
 import re
 import sys
 from dataclasses import dataclass, field
@@ -537,6 +543,130 @@ def report_draft_references() -> list[tuple[str, str]]:
     return drafts
 
 
+# ============== 文件數字檢查(以實際值驗證) ==============
+# 文件裡會寫到「84 個測試」「21 drift checks」「26 張範例 PNG」這類數字。
+# 這裡不維護「正確數字」的清單,而是每次實際計算,再比對文件中的宣稱。
+# 新增測試 / Check / 範例圖後,本檢查會指出哪些檔案的哪一行需要更新。
+
+def count_palette_tests() -> int:
+    """靜態計算 test_palette.py 的測試案例數(parametrize 逐一展開)。
+
+    用 ast 解析而不 import,所以不需要 matplotlib / pytest。
+    計數規則與 test_palette.py 的 `_run_without_pytest()` 及 pytest 一致:
+    Test* 類別內每個 test_* 方法算 1 個,有 @pytest.mark.parametrize 則乘上參數個數。
+    """
+    path = REPO_ROOT / "skill" / "tests" / "test_palette.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    total = 0
+    for node in tree.body:
+        if not (isinstance(node, ast.ClassDef) and node.name.startswith("Test")):
+            continue
+        for item in node.body:
+            if not (isinstance(item, ast.FunctionDef) and item.name.startswith("test_")):
+                continue
+            cases = 1
+            for deco in item.decorator_list:
+                if (isinstance(deco, ast.Call)
+                        and isinstance(deco.func, ast.Attribute)
+                        and deco.func.attr == "parametrize"):
+                    values = deco.args[1]
+                    if not isinstance(values, (ast.List, ast.Tuple)):
+                        raise ValueError(
+                            f"{item.name}: parametrize 的參數不是 list/tuple 字面值,"
+                            "無法靜態計數,請更新 count_palette_tests()"
+                        )
+                    cases *= len(values.elts)
+            total += cases
+    return total
+
+
+def count_example_pngs() -> int:
+    """skill/assets/examples/ 頂層的標準範例 PNG 數(不含 _drafts/、dont-vs-do/)。"""
+    return len(list((REPO_ROOT / "skill" / "assets" / "examples").glob("*.png")))
+
+
+# 掃描範圍:會寫到這些數字的「現況描述」文件。
+# CHANGELOG.md 與 docs/rfcs/ 記錄的是當時的數字,屬歷史紀錄,不掃。
+COUNT_SCAN_GLOBS = [
+    "README.md", "AGENTS.md", "CONTRIBUTING.md",
+    "skill/*.md", "skill/tests/*.md", "skill/references/*.md",
+    "docs/*.md", "docs/*.html",
+    "dev-tools/README.md",
+    ".github/workflows/*.yml",
+]
+
+# 每個 pattern 的所有擷取群組都必須等於實際值。
+# 新增一種寫法時,在對應項目加一條 regex 即可。
+COUNT_CLAIMS = [
+    {
+        "label": "test_palette.py 測試數",
+        "actual": count_palette_tests,
+        "patterns": [
+            r"(\d+) 個(?:自動化)?測試(?!類別)",     # 84 個測試 / 84 個自動化測試 / 84 個測試案例
+            r"自動化測試（(\d+) 案例）",
+            r"檢查 (\d+) 個案例",
+            r"(\d+) 個 palette",                   # CI workflow 註解
+            r"(\d+) automated tests",
+            r"(\d+) tests\b",
+            r"✓ (\d+)\s+✗ 0",                      # 期望輸出範例
+        ],
+    },
+    {
+        "label": "check_drift.py 概念覆蓋檢查數",
+        "actual": lambda: len(CHECKS),
+        "patterns": [
+            r"(\d+) drift checks",
+            r"(\d+) 個跨文件概念",
+            r"(\d+)/(\d+) 概念覆蓋",
+            r"通過 (\d+)/(\d+)",                   # 輸出範例
+        ],
+    },
+    {
+        "label": "標準範例 PNG 數(skill/assets/examples/*.png)",
+        "actual": count_example_pngs,
+        "patterns": [
+            r"(\d+) 張(?:標準)?範例 PNG",
+        ],
+    },
+]
+
+
+def check_documented_counts() -> list[dict]:
+    """回傳每個數字項目的 {label, actual, found, mismatches[(檔案, 行號, 該行文字)]}。"""
+    files = sorted({p for g in COUNT_SCAN_GLOBS for p in REPO_ROOT.glob(g)})
+    results = []
+    for claim in COUNT_CLAIMS:
+        actual = claim["actual"]()
+        found = 0
+        mismatches = []
+        for path in files:
+            try:
+                lines = path.read_text(encoding="utf-8").splitlines()
+            except (UnicodeDecodeError, IsADirectoryError):
+                continue
+            for lineno, line in enumerate(lines, 1):
+                for pattern in claim["patterns"]:
+                    for m in re.finditer(pattern, line):
+                        found += 1
+                        if any(int(g) != actual for g in m.groups()):
+                            mismatches.append((
+                                str(path.relative_to(REPO_ROOT)), lineno,
+                                m.group(0),
+                            ))
+        results.append({
+            "label": claim["label"], "actual": actual,
+            "found": found, "mismatches": mismatches,
+        })
+    return results
+
+
+def check_generated_files() -> tuple[list[str], dict[str, str]]:
+    """色票交付檔是否與 tokens/palette.json 一致(委派給 build_tokens.py)。"""
+    sys.path.insert(0, str(HERE))
+    import build_tokens
+    return build_tokens.check()
+
+
 # ============== 檢查邏輯 ==============
 
 def file_contains_any(path: Path, keywords: list[str]) -> bool:
@@ -673,9 +803,46 @@ def main():
                 print(f"      殘留於：{f}")
             print()
 
+    # === 生成檔同步檢查 ===
+    print("【色票生成檔同步檢查】")
+    print()
+    token_errors, stale_files = check_generated_files()
+    generated_ok = not token_errors and not stale_files
+    if generated_ok:
+        print("  ✓ 色票交付檔與 tokens/palette.json 一致")
+    else:
+        for e in token_errors:
+            print(f"  ✗ tokens/palette.json:{e}")
+        for relpath in stale_files:
+            print(f"  ✗ 與 tokens/palette.json 不一致:{relpath}")
+        print("      修正:python3 dev-tools/build_tokens.py"
+              "(詳細差異:加 --check)")
+    print()
+
+    # === 文件數字檢查 ===
+    print("【文件數字檢查】(以實際值比對文件中的宣稱)")
+    print()
+    counts_ok = True
+    for r in check_documented_counts():
+        if r["found"] == 0:
+            counts_ok = False
+            print(f"  ✗ {r['label']}:實際 {r['actual']},但沒有任何文件比對到 "
+                  "── COUNT_CLAIMS 的 pattern 可能已失效")
+        elif r["mismatches"]:
+            counts_ok = False
+            print(f"  ✗ {r['label']}:實際 {r['actual']},以下 "
+                  f"{len(r['mismatches'])} 處不符:")
+            for relpath, lineno, text in r["mismatches"]:
+                print(f"        - {relpath}:{lineno}  「{text}」")
+        else:
+            print(f"  ✓ {r['label']}:實際 {r['actual']},"
+                  f"文件中 {r['found']} 處皆相符")
+    print()
+
     # === 總結 ===
     print("=" * 60)
-    all_passed = (passed_checks == total_checks) and (not deprecated_findings)
+    all_passed = ((passed_checks == total_checks) and (not deprecated_findings)
+                  and generated_ok and counts_ok)
     if all_passed:
         print("✓ 所有檢查通過")
         print("=" * 60)
@@ -686,6 +853,8 @@ def main():
         print("提示：")
         print("  - 若新增規範:在 CHECKS 列表中加入對應的 Check 項目")
         print("  - 若取代用詞:在 DEPRECATED_TERMS 中加入舊用詞")
+        print("  - 若色票生成檔不一致:跑 python3 dev-tools/build_tokens.py")
+        print("  - 若文件數字不符:把上列各處改成實際值(不要改計數邏輯來遷就文件)")
         print("  - 修改完檔案後,重跑本腳本確認")
         print("=" * 60)
         return 1

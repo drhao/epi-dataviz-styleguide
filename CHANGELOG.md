@@ -17,6 +17,16 @@
   - 測試:`test_palette.py` 新增 3 個驗證(各色階 10 級、500 必為 base、單調 luminance 遞減)── 80 → 83 個測試
   - `dev-tools/check_drift.py` 新增「類別色完整 10 級色階」CHECK
 
+### Changed · 變更(色票單一權威源)
+
+- **色票改為「單一 token 檔 → 生成各交付檔」** ── 新增 `tokens/palette.json` 作為色票唯一權威源,以及 `dev-tools/build_tokens.py`(僅用標準函式庫)由它生成:`skill/scripts/epidemic_palette.py` 與 `epidemic_palette.R` 的色彩常數區塊、`resources/palette.csv` 與 `skill/epidemic-dataviz-palette.csv`、兩份 Power BI JSON、`resources/quarto/_brand.yml` / `epidemic.scss` 與 `resources/streamlit/config.toml` 中的色值
+  - **色值零變動**:9 個交付檔由 token 重新生成後,除新增的 `BEGIN GENERATED` / `END GENERATED` 標記行外,與原檔逐位元組相同
+  - 含手寫邏輯的檔案只替換標記之間的區塊,函式與註解維持手寫;`epidemic_palette.py` 的常數仍是字面值,import 時不讀 JSON、不新增相依,`skill/` 可單獨複製使用
+  - `build_tokens.py --check` 在生成結果與已提交檔案不一致時以非零結束碼失敗,已接入 CI;生成前另驗證 token 檔內部一致性(主色別名、各類別色階 500 級等)
+  - 修改色票的流程改為「編輯 `tokens/palette.json` → `build_tokens.py` → 跑測試」,不再需要人工同步 CSV / JSON 與 `cp`(`CONTRIBUTING.md`、`AGENTS.md`、`dev-tools/README.md` 等同步更新)
+  - 未納入生成、仍需人工同步:`epidemic_palette.R` 函式內直接寫的中性色 HEX、文件層(`SKILL.md`、`docs/`)的色值、Office 樣板
+- **`check_drift.py` 以實際值驗證文件數字** ── 實際計算測試數(`ast` 靜態解析,不需 matplotlib)、概念檢查數、標準範例 PNG 數,比對各文件寫到的數字,不符時列出檔案與行號;並納入生成檔同步檢查。上線即抓到兩處殘留舊數字(`CONTRIBUTING.md` 的「18/18」、`dev-tools/README.md` 輸出範例的「9/9」),已更正
+
 ### Fixed · 修正(一致性清理)
 
 - **`skill/SKILL.md` 殘留的 centered MA 用詞** ── §7.2 Chart.js 註解與 §8 DO 清單仍寫 centered,與 §4.3 的 trailing 規定矛盾,已改為 trailing

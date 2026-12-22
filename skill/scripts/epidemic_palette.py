@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 import os
 
+# BEGIN GENERATED: palette — 由 dev-tools/build_tokens.py 依 tokens/palette.json 生成,請勿手改此區塊
 # === 主色階 ===
 PRIMARY        = "#739A6D"
 PRIMARY_LIGHT  = "#B4C9B1"
@@ -184,6 +185,7 @@ DIVERGING = [
     "#F2F3F2",
     "#D8C5C0", "#BC8776", "#965440",
 ]
+# END GENERATED: palette
 
 
 def _build_font_list(use_chinese):

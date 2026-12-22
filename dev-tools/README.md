@@ -6,18 +6,56 @@
 
 | 工具 | 用途 | 何時使用 |
 |------|------|---------|
+| `build_tokens.py` | 從 `tokens/palette.json` 生成所有色票交付檔(Python / R / CSV / Power BI / Quarto / Streamlit) | 改了色票之後;`--check` 供 CI 使用 |
 | `build_pdf.py` | 從 `docs/guideline.html` 重新生成 `docs/guideline.pdf` | 改了 HTML 之後 |
 | `build_office_templates.py` | 從 `skill/assets/sample-data/` 生成 Excel/PPT 樣板 | 色票或範例資料調整後 |
 | `build_slides_pdf.py` | 合併摘要 + 補充 slides,渲染兩個投影片 PDF(內部預覽) | 投影片內容調整後 |
 | `check_drift.py` | 跨檔案一致性檢查 | 重大規範變動後（Level 3） |
 | `chart.umd.js` | Chart.js 4.4.0 函式庫副本 | `build_pdf.py` / `build_slides_pdf.py` 共用 |
 
-**Dev-only 依賴**(僅維護者執行 `dev-tools/` 內腳本時需要,**不影響 `skill/` runtime**):
+**Dev-only 依賴**(僅維護者執行 `dev-tools/` 內腳本時需要,**不影響 `skill/` runtime**;`build_tokens.py` 與 `check_drift.py` 只用標準函式庫,不需安裝任何東西):
 
 ```bash
 pip install playwright openpyxl python-pptx
 playwright install chromium
 ```
+
+## build_tokens.py
+
+`tokens/palette.json` 是色票的唯一權威源。本工具把它展開成各工具需要的格式,取代過去「改 Python 模組 → 手動同步 CSV / JSON → `cp` 到 `resources/`」的流程。只用標準函式庫(Python >= 3.8)。
+
+```bash
+python3 dev-tools/build_tokens.py           # 生成／覆寫交付檔
+python3 dev-tools/build_tokens.py --check   # 只比對不寫檔;不一致則印出 diff 並 exit 1
+```
+
+**生成目標：**
+
+| 檔案 | 方式 |
+|------|------|
+| `resources/palette.csv`、`skill/epidemic-dataviz-palette.csv` | 整檔(兩份內容相同) |
+| `resources/powerbi-theme.json`、`skill/epidemic-dataviz-theme.json` | 整檔(兩份內容相同) |
+| `skill/scripts/epidemic_palette.py` | 區塊 `palette`(全部色彩常數) |
+| `skill/scripts/epidemic_palette.R` | 區塊 `palette`(全部 `EPI_*` 色彩常數) |
+| `resources/quarto/_brand.yml` | 區塊 `palette` |
+| `resources/quarto/epidemic.scss` | 區塊 `defaults`、`rules` |
+| `resources/streamlit/config.toml` | 區塊 `theme` |
+
+**區塊生成**只替換 `BEGIN GENERATED: <名稱>` 與 `END GENERATED: <名稱>` 兩行標記之間的內容,標記行與標記以外的手寫內容(函式、註解、字型設定)不動。標記遺失或不成對時腳本會報錯而不是猜。
+
+**要改什麼去哪裡改：**
+
+- 色值、CSV 的名稱與用途說明、Python 模組內的單色組合說明 → `tokens/palette.json`
+- 哪個交付檔用哪個 token、區塊內的排版與段落註解、Power BI 的字型設定 → `build_tokens.py` 的 `render_*` 函式與樣板常數(樣板以 `{{primary.base}}`、`{{neutral.900}}`、`{{categorical.1}}` 這類點號路徑引用 token)
+- 新增一個生成目標 → 在目標檔放好標記,再於 `build_all()` 登記
+
+**token 檔內部驗證：**生成前會檢查 HEX 格式(大寫 6 碼)、色階級別完整(50…900),以及同一色值在不同角色間的一致性(`primary.base` = `primary_scale.500` = `categorical[0]`;`primary.light/dark/darker` = 主色階 300/600/800;各類別色階 500 = 該類別色)。它**不**檢查對比度、色覺障礙等規範承諾 ── 那是 `skill/tests/test_palette.py` 的工作,所以 build 之後一定要跑測試。
+
+**設計取捨：**生成結果不含時間戳,同一份 token 永遠產生相同位元組,`--check` 才能在 CI 重現。`epidemic_palette.py` 的常數是生成出來的字面值,import 時不讀 JSON、不增加相依,`skill/` 資料夾可單獨複製使用。
+
+**尚未納入生成的色值**(仍需人工同步,改色票時留意)：`epidemic_palette.R` 的 `theme_epi()` 等函式內直接寫的中性色 HEX、`docs/` 與 `skill/SKILL.md` 等文件中的色值、`dev-tools/build_office_templates.py` 產出的 Office 樣板。
+
+`generate_categorical_scales.py` 印出的色階是提案值:採用時把 HEX 填進 `tokens/palette.json` 的 `categorical_scales`,再跑本工具。
 
 ## build_pdf.py
 
@@ -150,9 +188,14 @@ python dev-tools/check_drift.py
 ✓ Pattern E / 模式 E（單色色階）
 ✓ MONOCHROME 字典
 ...
-通過 9/9
+通過 21/21
 
 ✓ 沒有過時用詞殘留
+
+✓ 色票交付檔與 tokens/palette.json 一致
+
+✓ test_palette.py 測試數:實際 84,文件中 21 處皆相符
+...
 
 ✓ 所有檢查通過
 ```
@@ -166,6 +209,18 @@ python dev-tools/check_drift.py
 - `description` — 為什麼檢查這個
 
 **新增黑名單用詞：**編輯 `DEPRECATED_TERMS` 列表，列出取代後不該再出現的舊用詞。
+
+**文件數字檢查：**文件裡寫到的測試數、概念檢查數、標準範例 PNG 數,不靠人記,而是每次實際計算後比對:
+
+| 數字 | 實際值怎麼算 |
+|------|-------------|
+| 測試數 | 以 `ast` 靜態解析 `skill/tests/test_palette.py`:`Test*` 類別內每個 `test_*` 算 1 個,`parametrize` 乘上參數個數(不需 matplotlib / pytest) |
+| 概念檢查數 | `len(CHECKS)` |
+| 範例 PNG 數 | `skill/assets/examples/*.png` 的檔案數(不含 `_drafts/`、`dont-vs-do/`) |
+
+掃描範圍是 `COUNT_SCAN_GLOBS`(README、AGENTS、CONTRIBUTING、`skill/` 與 `docs/` 的 md / html、CI workflow);`CHANGELOG.md` 與 `docs/rfcs/` 記錄的是當時的數字,不掃。數字不符時會列出檔案、行號與原文,照著改即可。文件若用了新的寫法(例如「N 項測試」),在 `COUNT_CLAIMS` 對應項目補一條 regex;某一項完全比對不到任何文件時也會失敗,避免 pattern 悄悄失效。
+
+**生成檔同步檢查：**等同 `build_tokens.py --check`(直接呼叫其比對邏輯),讓只跑 `check_drift.py` 的人也能發現手改了生成內容。
 
 **Exit codes：**
 - `0` = 所有檢查通過
