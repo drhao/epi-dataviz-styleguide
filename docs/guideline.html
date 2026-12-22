@@ -1878,6 +1878,50 @@ footer ul{list-style:none;}
     <p style="color:var(--n-600);font-size:13px;">範例 PNG:<code>skill/assets/examples/m2a-small-multiples-cities.png</code>(22 縣市並排)與 <code>m2b-small-multiples-yearly-with-uncertainty.png</code>(跨年度 5 年 + M1 銜接示範)</p>
   </section>
 
+  <!-- ============== Modifier · Data Completeness ============== -->
+  <section id="chM3" class="chapter">
+    <div class="chapter-head">
+      <span class="chapter-num">M3 · MODIFIER</span>
+      <h2>資料完整性</h2>
+      <div class="chapter-en">Data Completeness Modifier</div>
+    </div>
+
+    <p class="lead-para">
+      監測資料的尾端常因通報延遲尚未完整,直接畫出來會像「疫情反轉下降」;序列中間也可能有缺值。資料完整性 modifier 規範這兩種情況的呈現方式。與 M1、M2 相同是 modifier,套在既有時序圖上,不創新獨立 pattern。
+    </p>
+
+    <p>對應 RFC:<code>docs/rfcs/2026-12-01-data-completeness.md</code>(2026-12-22 採納為 Active)。完整 14 條規則、程式碼範例、Don't/Do 表見 <code>skill/references/M3-data-completeness.md</code>。</p>
+
+    <p><strong>Opt-in</strong>:預設不套用。只在使用者要求,或資料本身明確標示未完整 / 含缺值時套用。界線天數依疾病與通報管道而異,由製圖者提供,規範不設預設值。</p>
+
+    <h3>核心規則重點</h3>
+
+    <table class="matrix">
+      <thead>
+        <tr><th>規則</th><th>內容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1. 未完整區段必須區分</strong></td><td>直條改用同色系淺階(主色用 <code>PRIMARY_LIGHT</code> <code>#B4C9B1</code>);折線改虛線</td></tr>
+        <tr><td><strong>2. 單色色階圖表</strong></td><td>各層維持原色、降低不透明度(alpha 0.45),保留深淺順序;不使用斜紋</td></tr>
+        <tr><td><strong>3. 移動平均線</strong></td><td>優先改虛線延伸,圖例註明「含未完整資料」;在界線處截斷為可接受替代</td></tr>
+        <tr><td><strong>4. 界線標註</strong></td><td>垂直細線(<code>NEUTRAL.500</code>)+ 標準句型「近 N 日資料尚未完整」;不可只靠顏色,不可用「初步資料」等未說明範圍的用語</td></tr>
+        <tr><td><strong>5. 不下趨勢結論</strong></td><td>標題與註腳不得依據未完整區段寫「疫情趨緩」等結論;不用強調色(紅 / 橙)標示</td></tr>
+        <tr><td><strong>6. 缺值</strong></td><td>折線斷開並加端點標記、不以 0 代替、直條留空;以極淺中性色背景帶(<code>NEUTRAL.100</code>)標註原因</td></tr>
+        <tr><td><strong>7. 移動平均遇缺值</strong></td><td>窗口內含缺值時該期亦為缺值,線段隨之斷開(<code>trailing_ma()</code> 已如此實作)</td></tr>
+        <tr><td><strong>8. 與 M1 的分工</strong></td><td>有統計區間(預測、nowcast、抽樣 CI)→ M1;無區間、資料未到齊 → M3;可並用</td></tr>
+      </tbody>
+    </table>
+
+    <h3>適用 / 不適用</h3>
+
+    <ul>
+      <li><strong>適用</strong>:時序資料尾端因通報延遲尚未完整;時序資料中間有缺值(未通報、系統中斷、停止監測)</li>
+      <li><strong>不適用</strong>:有統計區間的估計值(用 M1);真實為 0 的觀測值;已定案的歷史資料;非時序的類別比較圖</li>
+    </ul>
+
+    <p style="color:var(--n-600);font-size:13px;">範例 PNG:<code>skill/assets/examples/m3a-completeness-daily-incomplete.png</code>(尾端未完整)、<code>m3b-completeness-missing-values.png</code>(序列中間缺值)與 <code>m3c-completeness-mono-alpha.png</code>(單色色階)。輔助函式:<code>split_incomplete()</code>、<code>mark_incomplete()</code>。</p>
+  </section>
+
   <!-- ============== Ch.10 無障礙 ============== -->
   <section id="ch10" class="chapter">
     <div class="chapter-head">

@@ -289,3 +289,7 @@ ax.plot(years, avg, color=mono2[1], linewidth=1.5,
 | 報告中時而單色時而類別色(同指標) | 同指標跨圖一致用單色 |
 | 認為「序數才能用單色」 | 2-3 組類別也可用單色,讓視覺更克制 |
 | 為了「視覺豐富」把單色情境改用類別色 | 顏色服務於訊息,不為豐富而豐富 |
+
+## 與 M3 資料完整性 modifier
+
+單色色階中淺色已代表「序數較低」,因此**不可把未完整區段換成更淺的色階**。Pattern E 圖表套用 `M3-data-completeness.md` 時,各層**維持原色、降低不透明度**(alpha 0.45),保留深淺順序,並以界線與文字標註為主要訊號。範例:`assets/examples/m3c-completeness-mono-alpha.png`。

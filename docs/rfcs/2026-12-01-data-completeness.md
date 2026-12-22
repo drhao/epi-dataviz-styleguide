@@ -2,8 +2,8 @@
 
 - **作者**: Dr. Hao
 - **提案日期**: 2026-12-22
-- **狀態**: Pilot(2026-12-22 起試行)  <!-- Draft | Pilot | Active | Withdrawn -->
-- **目標版本**: (採納時填)
+- **狀態**: **Active**(2026-12-22 採納)
+- **目標版本**: 下一個 MINOR 版(v1.2,版本號待維護者發版時確定)
 
 ## Context · 為什麼需要這個規範
 
@@ -278,7 +278,7 @@ M3 只在「製圖者宣告存在未完整區段或缺值」時啟動。既有�
 
 - [x] **Draft**   ── 對話討論中(v1-v3)
 - [x] **Pilot**   ── 試行:references 寫好但 `status: draft`,SKILL.md decision tree 不更新
-- [ ] **Active**  ── 正式採納:走完 L1→L2→L3,SKILL.md 更新,寫進 CHANGELOG
+- [x] **Active**  ── 正式採納(2026-12-22):走完 L1→L2→L3,SKILL.md 更新,寫進 CHANGELOG
 - [ ] **Withdrawn** ── 撤回(原因記錄在下方)
 
 ### 修訂紀錄
@@ -288,3 +288,4 @@ M3 只在「製圖者宣告存在未完整區段或缺值」時啟動。既有�
 - **v3(2026-12-22)**:其餘 4 題結案 ── (1) M3 為 opt-in,預設不套用、不詢問、不設預設天數;(2) Power BI 的 Pattern E 圖表以最淺填色 + 外框降級;(3) 輔助函式拆為 `mark_incomplete()` 與 `split_incomplete()`;(4) 界線文字規定句型。新增「觸發條件」「工具支援範圍」兩段
 - **Pilot(2026-12-22)**:進入試行。新增 `skill/references/M3-data-completeness.md`(`status: draft`);實作 `split_incomplete()`、`mark_incomplete()` 與 `trailing_ma()` 缺值行為(Python + R)及 9 個測試;新增 3 張 Pilot 範例(`m3a` / `m3b` / `m3c`)。`mark_incomplete()` 較 v3 草案多了 `n`、`unit` 參數以產生標準句型。SKILL.md decision tree 依流程暫不更新
 - **v4(2026-12-22,Pilot 中修訂)**:**撤回斜紋**。看過 Pilot 範例後判定斜紋在圖面上過於割裂。Pattern E 圖表改為各層維持原色、降低不透明度(alpha 0.45);黑白輸出不另定樣式,以界線與文字標註為準;Power BI 不再需要降級做法。`m3c` 範例重畫並更名為 `m3c-completeness-mono-alpha.png`
+- **Active(2026-12-22)**:Pilot 範例經維護者目視確認後定案,同日採納。走完 L1 → L2 → L3:`SKILL.md` decision tree 新增 opt-in 分支與 §4.8;reference 改 `status: active`;01 / 02 / 03 / 04 / 09 / 10 / M1 / M2 補 cross-link;`docs/guideline.{md,html,pdf}` 新增章節;範例移至 `skill/assets/examples/`,生成程式併入 `generate_examples.py`

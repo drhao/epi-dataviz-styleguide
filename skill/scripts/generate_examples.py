@@ -20,6 +20,7 @@ from epidemic_palette import (
     SEQUENTIAL, DIVERGING,
     apply_style, trailing_ma, hide_y_axis,
     format_date_axis_daily, format_date_axis_weekly, format_date_axis_monthly,
+    split_incomplete, mark_incomplete,
 )
 
 OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "assets", "examples")
@@ -802,6 +803,117 @@ def small_multiples_examples():
 
 
 # ============== 主執行 ==============
+# ============== M3. 資料完整性 modifier ==============
+def _fade(hex_color, alpha=0.45):
+    """與白色混色,得到等效於該不透明度的實色(避免格線從半透明直條透出)"""
+    h = hex_color.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    return "#" + "".join(f"{round(c * alpha + 255 * (1 - alpha)):02X}" for c in rgb)
+
+
+def data_completeness_examples():
+    """M3(RFC 2026-12-01):尾端通報延遲未完整、序列中間缺值。資料皆為虛構。"""
+    print("[M3] Data completeness modifier...")
+    from datetime import date, timedelta
+    import matplotlib.dates as mdates
+
+    # A. 每日直條 + 7 日移動平均,尾端未完整:淺色直條 + 虛線延伸 + 界線標註
+    n_days, k = 42, 7          # k:未完整天數,實務依疾病與通報管道由製圖者給定
+    end_date = date(2026, 11, 30)
+    rng = np.random.default_rng(7)
+    dates = [end_date - timedelta(days=n_days - 1 - i) for i in range(n_days)]
+    true = 400 + np.arange(n_days) * 28 + rng.integers(-60, 60, n_days)
+    weekend = np.array([0.72 if d.weekday() >= 5 else 1.0 for d in dates])
+    vals = (true * weekend).astype(int)
+    # 通報完整度(由舊到新):越接近今日越不完整,看起來像「下降」
+    vals[-k:] = (vals[-k:] * np.array(
+        [0.95, 0.90, 0.80, 0.68, 0.55, 0.40, 0.22])).astype(int)
+    ma = trailing_ma(list(vals), 7)
+    d_ok, d_inc = split_incomplete(dates, k)
+    v_ok, v_inc = split_incomplete(list(vals), k)
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.bar(d_ok, v_ok, color=PRIMARY, width=0.75, label="每日新增")
+    ax.bar(d_inc, v_inc, color=PRIMARY_LIGHT, width=0.75,
+           label="每日新增(尚未完整)")
+    ax.plot(dates[:-k], ma[:-k], color=PRIMARY_DARKER, linewidth=2.5,
+            label="7 日移動平均")
+    ax.plot(dates[-k - 1:], ma[-k - 1:], color=PRIMARY_DARKER, linewidth=2,
+            linestyle=(0, (4, 3)), label="7 日移動平均(含未完整資料)")
+    ax.set_ylim(0, max(vals) * 1.18)
+    mark_incomplete(ax, d_inc[0] - timedelta(hours=12), n=k)
+    ax.set_ylabel("新增確診數")
+    ax.set_title("每日新增確診(尾端資料尚未完整)", loc="left")
+    format_date_axis_daily(ax, interval=7)
+    ax.legend(loc="upper left")
+    save(fig, "m3a-completeness-daily-incomplete")
+
+    # B. 每週折線 + 移動平均,序列中間缺值:斷線、端點標記、背景帶標註
+    rng = np.random.default_rng(11)
+    n = 26
+    weeks = [date(2026, 6, 1) + timedelta(weeks=i) for i in range(n)]
+    wvals = (60 + 45 * np.sin(np.linspace(0.2, 2.9, n))
+             + rng.integers(-6, 6, n)).astype(float)
+    g0, g1 = 11, 15                      # 4 週未通報(虛構:系統轉換)
+    wvals[g0:g1] = np.nan                # 缺值用 NaN,不用 0
+    wma = trailing_ma(list(wvals), 4, decimals=1)   # 窗口含缺值 → NaN,線段斷開
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.plot(weeks, wvals, color=NEUTRAL["400"], linewidth=1.5, label="每週通報數")
+    ax.plot(weeks, wma, color=PRIMARY_DARK, linewidth=2.5, label="4 週移動平均")
+    for i in (g0 - 1, g1):               # 原始序列斷點
+        ax.plot([weeks[i]], [wvals[i]], marker="o", markersize=4,
+                color=NEUTRAL["400"])
+    valid = [i for i, v in enumerate(wma) if v == v]
+    for i in (max(j for j in valid if j < g0), min(j for j in valid if j >= g1)):
+        ax.plot([weeks[i]], [wma[i]], marker="o", markersize=5,
+                color=PRIMARY_DARK)       # 移動平均斷點
+    x0 = weeks[g0] - timedelta(days=3.5)
+    x1 = weeks[g1 - 1] + timedelta(days=3.5)
+    ax.axvspan(x0, x1, color=NEUTRAL["100"], zorder=0)
+    ax.text(x0 + (x1 - x0) / 2, 62, "無資料\n(系統轉換)", ha="center",
+            va="center", fontsize=9, color=NEUTRAL["600"], linespacing=1.35)
+    ax.set_ylim(0, 125)
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%-m月"))
+    ax.set_ylabel("每週通報數")
+    ax.set_title("每週通報數(9 月有 4 週無資料)", loc="left")
+    ax.legend(loc="upper left")
+    save(fig, "m3b-completeness-missing-values")
+
+    # C. Pattern E 單色堆疊(重症在底):未完整區段各層維持原色、降低不透明度
+    rng = np.random.default_rng(3)
+    n, k = 12, 2
+    wk = [date(2026, 9, 7) + timedelta(weeks=i) for i in range(n)]
+    total = (300 + np.arange(n) * 45 + rng.integers(-25, 25, n)).astype(float)
+    total[-k:] *= np.array([0.72, 0.38])
+    layers = [("重症", 0.12), ("中症", 0.28), ("輕症", 0.60)]   # 由底到頂
+    colors = MONOCHROME["scale_3"][::-1]                       # 最深在底
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    x = np.arange(n)
+    bottom = np.zeros(n)
+    for (name, share), color in zip(layers, colors):
+        v = total * share
+        ax.bar(x[:-k], v[:-k], bottom=bottom[:-k], color=color, width=0.65,
+               label=name)
+        ax.bar(x[-k:], v[-k:], bottom=bottom[-k:], color=_fade(color),
+               width=0.65)
+        bottom += v
+    handles, names = ax.get_legend_handles_labels()
+    handles.append(Patch(facecolor=_fade(colors[1])))
+    names.append("尚未完整")
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{d.month}/{d.day}" for d in wk])
+    ax.set_ylim(0, max(bottom) * 1.2)
+    mark_incomplete(ax, n - k - 0.5, n=k, unit="週")
+    ax.set_ylabel("每週住院數")
+    ax.set_title("每週住院數依嚴重度(尾端資料尚未完整)", loc="left")
+    ax.legend(handles[::-1][1:] + handles[-1:], names[::-1][1:] + names[-1:],
+              loc="upper left")
+    save(fig, "m3c-completeness-mono-alpha")
+
+
 def main():
     print(f"輸出目錄: {OUT_DIR}\n")
     bar_chart_examples()
@@ -816,6 +928,7 @@ def main():
     monochrome_examples()
     uncertainty_modifier_examples()
     small_multiples_examples()
+    data_completeness_examples()
     print(f"\n✓ 全部完成。輸出於：{OUT_DIR}")
 
 

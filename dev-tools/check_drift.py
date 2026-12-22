@@ -323,6 +323,39 @@ CHECKS = [
         ),
     ),
     Check(
+        name="資料完整性 modifier(M3)",
+        keywords=[
+            "M3-data-completeness",
+            "資料完整性",
+            "mark_incomplete",
+            "data completeness modifier",
+            "Data Completeness Modifier",
+        ],
+        expected_in=[
+            "skill/SKILL.md",
+            "skill/references/M3-data-completeness.md",
+            "skill/references/01-bar-chart.md",
+            "skill/references/02-line-chart.md",
+            "skill/references/03-area-chart.md",
+            "skill/references/04-stacked-chart.md",
+            "skill/references/10-monochrome-usage.md",
+            "skill/references/M1-uncertainty-modifier.md",
+            "skill/references/M2-small-multiples.md",
+            "skill/scripts/epidemic_palette.py",
+            "skill/scripts/epidemic_palette.R",
+            "skill/scripts/generate_examples.py",
+            "docs/guideline.md",
+            "docs/guideline.html",
+            "CHANGELOG.md",
+        ],
+        description=(
+            "M3 資料完整性 modifier(RFC 2026-12-01,2026-12-22 採納為 Active)。"
+            "規範本身在 M3-data-completeness.md,SKILL.md decision tree 有 opt-in 分支,"
+            "01/02/03/04/10/M1/M2 references 應有 cross-link,"
+            "輔助函式 split_incomplete() / mark_incomplete() 在 Python 與 R 模組。"
+        ),
+    ),
+    Check(
         name="Small multiples layout modifier(M2)",
         keywords=[
             "M2-small-multiples",

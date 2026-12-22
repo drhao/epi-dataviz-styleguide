@@ -161,6 +161,8 @@ ax.plot(days, ma, color=PRIMARY_DARKER, linewidth=2.5, label="7 日移動平均(
 
 ## 相關規範
 
+時序直條圖(每日 / 每週新增)**尾端資料因通報延遲尚未完整,或序列中有缺值**時,套用 `M3-data-completeness.md`(opt-in:使用者要求或資料明確標示時才套用):未完整區段用同色系淺階、移動平均改虛線、加界線與「近 N 日資料尚未完整」標註。實務上每日新增圖的尾端很常需要這個處理,但天數依疾病而異,須由製圖者提供。
+
 **多 panel 並排排名**(各縣市 Top 5 排名比較、各年度同類別排名)時,套用 `M2-small-multiples.md`:統一 X 軸排名數字、共用 Y 軸標題、焦點 panel(本機關)用 PRIMARY 非焦點 NEUTRAL.300。
 
 直條圖配 **error bar**(各類別點估計 + 95% CI)時,套用 `M1-uncertainty-modifier.md` 規則 9-13:

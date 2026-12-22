@@ -124,6 +124,8 @@ ax.plot(x, dose2, color=LINE_COLORS["blue"], linewidth=2.5)
 
 ## 相關規範
 
+累計圖 / 區域圖**尾端資料尚未完整**時,套用 `M3-data-completeness.md`(opt-in):累計值的尾端同樣偏低,尾段改虛線並加界線標註。
+
 區域圖**多地區並排比較**(各縣市累計覆蓋率、各疫苗劑次跨組比較)時,套用 `M2-small-multiples.md`:統一 Y/X scale、共用圖例、focus panel 機制。
 
 區域圖也常用於呈現 **不確定性區間**(信賴區間 / 預測區間),但兩者意義不同:
