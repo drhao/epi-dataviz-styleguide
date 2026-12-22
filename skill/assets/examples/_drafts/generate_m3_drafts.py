@@ -13,7 +13,7 @@ RFC 2026-12-01(資料完整性 modifier,M3)Draft 階段的候選對照圖
 Pilot 範例(依 RFC v3 定稿,使用 epidemic_palette 的 M3 輔助函式):
     m3a-completeness-daily-incomplete.png    每日直條 + 移動平均,尾端未完整(淺色 + 虛線延伸)
     m3b-completeness-missing-values.png      每週折線 + 移動平均,序列中間缺值
-    m3c-completeness-mono-hatch.png          Pattern E 單色堆疊,未完整區段用斜紋(例外做法)
+    m3c-completeness-mono-alpha.png          Pattern E 單色堆疊,未完整區段各層維持原色、降低不透明度
 
 資料皆為虛構。採納為 Active 後,定稿版本移至 skill/scripts/generate_examples.py。
 """
@@ -44,6 +44,7 @@ N_INCOMPLETE = 7   # 虛構疾病的未完整天數;實務依疾病與通報管�
 END_DATE = date(2026, 11, 30)
 # 通報完整度(由舊到新):越接近今日越不完整
 COMPLETENESS = [0.95, 0.90, 0.80, 0.68, 0.55, 0.40, 0.22]
+INCOMPLETE_ALPHA = 0.45   # Pattern E:未完整區段各層原色的不透明度
 
 
 def make_data():
@@ -57,6 +58,13 @@ def make_data():
     reported[-N_INCOMPLETE:] = (
         true[-N_INCOMPLETE:] * np.array(COMPLETENESS)).astype(int)
     return dates, reported
+
+
+def fade(hex_color, alpha=INCOMPLETE_ALPHA):
+    """與白色混色,得到等效於該不透明度的實色(避免格線從半透明直條透出)"""
+    h = hex_color.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    return "#" + "".join(f"{round(c * alpha + 255 * (1 - alpha)):02X}" for c in rgb)
 
 
 def save(fig, name):
@@ -279,7 +287,7 @@ def pilot_b():
 
 
 def pilot_c():
-    """m3c:Pattern E 單色堆疊(重症在底),未完整區段改用白底 + 該層色斜紋"""
+    """m3c:Pattern E 單色堆疊(重症在底),未完整區段各層維持原色、降低不透明度"""
     rng = np.random.default_rng(3)
     n, k = 12, 2
     weeks = [date(2026, 9, 7) + timedelta(weeks=i) for i in range(n)]
@@ -296,23 +304,22 @@ def pilot_c():
         v = total * share
         ax.bar(x[:-k], v[:-k], bottom=bottom[:-k], color=color, width=0.65,
                label=name)
-        ax.bar(x[-k:], v[-k:], bottom=bottom[-k:], facecolor="white",
-               edgecolor=color, hatch="////", linewidth=0.8, width=0.65)
+        ax.bar(x[-k:], v[-k:], bottom=bottom[-k:], color=fade(color),
+               width=0.65)
         bottom += v
     from matplotlib.patches import Patch
     handles, names = ax.get_legend_handles_labels()
-    handles.append(Patch(facecolor="white", edgecolor=NEUTRAL["600"],
-                         hatch="////", linewidth=0.8))
+    handles.append(Patch(facecolor=fade(colors[1])))
     names.append("尚未完整")
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.set_ylim(0, max(bottom) * 1.2)
     mark_incomplete(ax, n - k - 0.5, n=k, unit="週")
     ax.set_ylabel("每週住院數")
-    ax.set_title("每週住院數依嚴重度(單色色階,未完整區段用斜紋)", loc="left")
+    ax.set_title("每週住院數依嚴重度(尾端資料尚未完整)", loc="left")
     ax.legend(handles[::-1][1:] + handles[-1:], names[::-1][1:] + names[-1:],
               loc="upper left")
-    save(fig, "m3c-completeness-mono-hatch")
+    save(fig, "m3c-completeness-mono-alpha")
 
 
 if __name__ == "__main__":

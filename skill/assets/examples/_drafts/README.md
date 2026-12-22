@@ -12,7 +12,7 @@ Pilot 範例:
 |---|---|
 | `m3a-completeness-daily-incomplete.png` | 每日直條 + 移動平均,尾端未完整(淺色 + 虛線延伸 + 界線標註) |
 | `m3b-completeness-missing-values.png` | 每週折線 + 移動平均,序列中間缺值 |
-| `m3c-completeness-mono-hatch.png` | Pattern E 單色堆疊,未完整區段用斜紋 |
+| `m3c-completeness-mono-alpha.png` | Pattern E 單色堆疊,未完整區段各層原色降低不透明度 |
 
 RFC 定稿前的候選對照圖(保留作為決策紀錄):
 

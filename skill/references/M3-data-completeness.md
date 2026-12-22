@@ -16,7 +16,7 @@ since: 2026-12-22
 
 M3 與 M1(不確定性)、M2(small multiples)並列,可同時套用:
 
-- **M1 vs M3**:有統計區間可畫(預測、nowcast、抽樣 CI)→ M1;沒有區間、只是資料還沒到齊或根本沒有 → M3。兩者視覺語彙刻意不同(M1 用填充帶與 error bar;M3 用淺階 / 斜紋 / 虛線 + 界線)
+- **M1 vs M3**:有統計區間可畫(預測、nowcast、抽樣 CI)→ M1;沒有區間、只是資料還沒到齊或根本沒有 → M3。兩者視覺語彙刻意不同(M1 用填充帶與 error bar;M3 用淺階 / 降低不透明度 / 虛線 + 界線)
 - **M2 相容**:每個 panel 可獨立套用 M3,界線可各不相同;樣式意義在圖層級圖例說明一次
 
 ## 觸發條件 ── M3 是 opt-in
@@ -47,7 +47,9 @@ M3 與 M1(不確定性)、M2(small multiples)並列,可同時套用:
 
 1. **必須區分**:未完整區段不可與完整區段用相同樣式一路畫到最後一期
 2. **直條**:未完整區段改用**該序列同色系的淺階**(主色序列用 `PRIMARY_LIGHT` `#B4C9B1`;其他類別色用 `CATEGORICAL_SCALES` 的 300 級)
-   - **例外**:Pattern E(單色色階)圖表與黑白輸出改用**白底 + 該序列色斜紋**。單色色階中淺色已代表「序數較低」,不可再用來表示未完整
+   - **Pattern E(單色色階)圖表**:淺色已代表「序數較低」,不可再換成更淺的色階。改為**各層維持原色、降低不透明度**(alpha 0.45),各層深淺順序因此保留
+   - **黑白輸出**:不另定樣式,以規則 5 的界線與文字標註為準
+   - **不使用斜紋**(視覺上過於割裂)
 3. **折線**:未完整區段改虛線(`linestyle=(0, (4, 3))`),顏色不變
 4. **移動平均線**:未完整區段**優先改為虛線延伸**,線寬略減(2.5 → 2),圖例獨立列出並註明「含未完整資料」
    - **可接受的替代**:在界線處截斷,末端加圓點。適用於尾端偏低幅度很大、虛線仍強烈暗示下降的情況
@@ -80,7 +82,7 @@ M3 與 M1(不確定性)、M2(small multiples)並列,可同時套用:
 | `mark_incomplete(ax, start, label=None, n=None, unit="日")` | 畫界線與文字標註;給 `n` 時自動組成標準句型。`label` 與 `n` 至少給一個 |
 | `trailing_ma(data, window, decimals)` | 窗口含 `None` / `NaN` 時該期回傳 `NaN` |
 
-樣式切換(淺階、斜紋、虛線)由呼叫端處理,見下方範例。
+樣式切換(淺階、降低不透明度、虛線)由呼叫端處理,見下方範例。
 
 ## 程式碼範例
 
@@ -124,23 +126,23 @@ ax.text(mid, y, "無資料\n(系統轉換)", ha="center", va="center",
         fontsize=9, color=NEUTRAL["600"])
 ```
 
-### Pattern E 單色堆疊 ── 用斜紋
+### Pattern E 單色堆疊 ── 各層原色降低不透明度
 
 ```python
 for (name, share), color in zip(layers, MONOCHROME["scale_3"][::-1]):  # 最深在底
     v = total * share
     ax.bar(x[:-k], v[:-k], bottom=bottom[:-k], color=color, width=0.65, label=name)
-    ax.bar(x[-k:], v[-k:], bottom=bottom[-k:], facecolor="white",
-           edgecolor=color, hatch="////", linewidth=0.8, width=0.65)
+    ax.bar(x[-k:], v[-k:], bottom=bottom[-k:], color=color, alpha=0.45, width=0.65)
+    # 背景有格線時,改用「與白色混色」的等效實色,避免格線從半透明直條透出
     bottom += v
 mark_incomplete(ax, n - k - 0.5, n=k, unit="週")
 ```
 
 ## 工具支援
 
-- **Python(matplotlib)/ R(ggplot2)/ Chart.js**:完整支援,含斜紋例外
+- **Python(matplotlib)/ R(ggplot2)/ Chart.js**:完整支援
 - **Excel**:淺色與內建圖樣填滿皆可行;界線以輔助數列或圖形物件標示
-- **Power BI**:預設的淺色直條可行。原生無法做斜紋,Pattern E 圖表降級為「該色階最淺一級填色 + 深色外框」。此區分弱於斜紋,界線與文字標註(規則 5)是主要訊號,不可省略
+- **Power BI**:把未完整區段拆成獨立數列,套用淺階色或較高透明度;界線以常數線標示
 
 ## 常見錯誤
 
@@ -150,7 +152,8 @@ mark_incomplete(ax, n - k - 0.5, n=k, unit="週")
 | 標題寫「疫情趨緩」,依據是尾端未完整區段 | 不對未完整區段下趨勢結論 |
 | 只在註腳寫「近期資料可能不完整」 | 圖形本身帶訊號,標註說明範圍 |
 | 用紅 / 橙色標示未完整區段 | 用同色系淺階,不用強調色 |
-| 單色色階圖用更淺的顏色表示未完整 | 改用斜紋 |
+| 單色色階圖把未完整區段換成更淺的色階 | 各層維持原色、降低不透明度 |
+| 用斜紋標示未完整區段 | 淺階或降低不透明度 + 界線標註 |
 | 折線直接連過缺值 | 斷開並加端點標記 |
 | 缺值以 0 代替 | 用 `NaN`,直條留空 |
 | 有預測區間卻用 M3 的淺色帶過 | 有區間 → M1 |
@@ -160,7 +163,7 @@ mark_incomplete(ax, n - k - 0.5, n=k, unit="週")
 
 - `m3a-completeness-daily-incomplete.png` ── 每日直條 + 移動平均,尾端未完整
 - `m3b-completeness-missing-values.png` ── 每週折線 + 移動平均,中間缺值
-- `m3c-completeness-mono-hatch.png` ── Pattern E 單色堆疊,斜紋例外
+- `m3c-completeness-mono-alpha.png` ── Pattern E 單色堆疊,各層原色降低不透明度
 - `m3-completeness-{A,B,C}-*.png` ── RFC 定稿前的候選對照圖
 
 生成腳本:`assets/examples/_drafts/generate_m3_drafts.py`。
